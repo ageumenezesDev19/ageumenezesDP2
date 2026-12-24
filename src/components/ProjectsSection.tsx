@@ -3,7 +3,7 @@ import { Lock, ArrowUpRight } from "lucide-react";
 import { useLanguage } from "@/providers/language-provider";
 import { projects } from "@/data/projects";
 import { handleAnchorClick } from "@/lib/scroll";
-import komerbenImg from "@/assets/projects/komerben.webp";
+import retailCrmImg from "@/assets/projects/retail-crm.webp";
 
 const content = {
   en: {
@@ -129,7 +129,7 @@ const ProjectsSection = () => {
                   navy mount as the portraits rather than a light border. */}
               <div className="rounded-xl bg-surface-deep p-2">
                 <img
-                  src={komerbenImg}
+                  src={retailCrmImg}
                   alt={t.imageCaption}
                   width={1280}
                   height={800}

@@ -6,7 +6,7 @@ import { Project } from "./types";
  */
 export const projects: Project[] = [
   {
-    id: "komerben",
+    id: "retail-crm",
     title: "Inventory & Production Management System",
     flagship: true,
     confidential: true,
