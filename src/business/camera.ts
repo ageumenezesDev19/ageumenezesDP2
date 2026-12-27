@@ -12,13 +12,13 @@ export const places: [number, number][] = [
   [615, 280],
 ];
 
-/** On a phone the camera goes to the detail: left, top and width, inside each sheet. */
+/** On a phone lying down the camera goes to the detail: left, top and width, inside each sheet. */
 const details: [number, number, number][][] = [
   [[0, 34, 176], [0, 34, 176], [0, 88, 176], [142, 30, 176]],
   [[4, 0, 168], [4, 0, 168], [72, 0, 184], [4, 88, 176]],
   [[6, 42, 198], [96, 26, 210], [98, 50, 206], [100, 74, 210]],
   [[0, 8, 176], [114, 4, 196], [114, 62, 196], [4, 46, 236]],
-  [[14, 30, 196], [6, 32, 212], [14, 58, 198], [14, 40, 198]],
+  [[4, 4, 236], [4, 44, 212], [4, 44, 212], [20, 4, 290]],
 ];
 
 export function view(part: number, step: number, close: boolean) {

@@ -1,52 +1,128 @@
 export const name = "Ageu Menezes";
 export const role = "Software Engineer";
 export const pitch =
-  "Faço sites e sistemas para empresas. Se tem algo aí que ainda é feito na mão, me chama que a gente conversa.";
+  "Faço sites e sistemas para empresas. Se quer um site novo ou tem algo aí que ainda é feito na mão, me chama que a gente conversa.";
 
-const greeting = "Oi, Ageu! Vi a sua página e queria conversar sobre um projeto.";
+const greeting = "Oi, Ageu! Vi a sua página e queria conversar.";
 export const whatsapp = `https://wa.me/5588981524177?text=${encodeURIComponent(greeting)}`;
 export const email = "ageu@ageumenezes.dev";
 export const linkedin = "https://www.linkedin.com/in/ageu-m-costa-307852197/";
 
-/** `short` is the sentence on the opening; `brief` is the line under the window in the card. */
-export type Area = { title: string; short: string; brief: string; tools: string };
+/** The sentence of the fractal: over the window with its code, and over the mark. */
+export const triangle =
+  "Partes pequenas e bem definidas, somadas, formam algo grande. Um sistema é como esse fractal: por fora, cabe na palma da mão; por dentro, o potencial é ilimitado.";
+
+/**
+ * `short` is the sentence on the opening. The card goes on from there: who it is for, how each
+ * part works and where on this page it can be seen. `id` is also an address: /business#integracoes.
+ */
+export type Area = {
+  id: string;
+  title: string;
+  short: string;
+  lead: string;
+  who: string;
+  includes: { name: string; how: string }[];
+  /** `picture` is the project it shows, when `to` is not one. */
+  examples: { to: string; label: string; note?: string; picture?: string }[];
+};
 
 export const areas: Area[] = [
   {
+    id: "fazer-sites",
     title: "Sites",
-    short: "Seu cliente abre no celular, acha o que quer e já te chama.",
-    brief: "Seu cliente acha o que quer e te chama.",
-    tools: "React, Next.js, TypeScript",
+    short: "Faço sites completos: responsivos, rápidos no celular, preparados para o Google, com pedido ou agendamento online e painel administrativo.",
+    lead: "Sites com pedido e agendamento",
+    who: "Para salão, restaurante, clínica, loja e quem mais vende ou atende com hora marcada.",
+    includes: [
+      { name: "Agendamento", how: "O cliente escolhe o serviço, o profissional e o dia. Só aparecem os horários que estão livres." },
+      { name: "Pedido pelo site", how: "Ele monta o pedido, escolhe entrega ou retirada e acompanha o preparo pelo celular." },
+      { name: "Painel da equipe", how: "A equipe acompanha os pedidos e a agenda do dia pelo painel, onde também altera preços, fotos e horários." },
+      { name: "Google e WhatsApp", how: "Abre rápido no celular, é preparado para a busca e mostra foto e título quando alguém manda o link." },
+    ],
+    examples: [
+      { to: "casa-avenca", label: "Casa Avenca" },
+      { to: "sete-pratos", label: "Sete Pratos" },
+      { to: "concha-cheia", label: "Concha Cheia" },
+    ],
   },
   {
+    id: "sistemas",
     title: "Sistemas e CRM",
-    short: "Clientes, estoque, pedidos e relatórios num lugar só, sem planilha espalhada.",
-    brief: "Clientes, estoque e pedidos num lugar só.",
-    tools: "Node.js, planilhas e PDF",
+    short: "Desenvolvo sistemas sob medida: clientes, estoque, pedidos e relatórios integrados, com acesso por cargo, histórico e exportação em Excel e PDF.",
+    lead: "Sistemas sob medida",
+    who: "Para empresa que ainda controla pedido, estoque e cliente em planilha, caderno ou WhatsApp.",
+    includes: [
+      { name: "Pedidos", how: "A equipe registra os pedidos pelo celular e acompanha cada etapa até a aprovação." },
+      { name: "Estoque", how: "Cada pedido aprovado atualiza o estoque, com registro de entradas, saídas e transferências." },
+      { name: "Relatórios", how: "Crio os relatórios que a empresa precisa acompanhar, com filtros por período e exportação em Excel ou PDF." },
+      { name: "Clientes", how: "A equipe consulta o histórico de pedidos e o valor gasto por cada cliente." },
+    ],
+    examples: [
+      { to: "crm", label: "CRM", note: "Mais de 15 usuários" },
+      { to: "casa-avenca", label: "Casa Avenca", note: "Agenda e equipe" },
+      { to: "sete-pratos", label: "Sete Pratos", note: "Reservas e pedidos" },
+      { to: "concha-cheia", label: "Concha Cheia", note: "Pedidos e cozinha" },
+    ],
   },
   {
+    id: "aplicativos",
     title: "Aplicativos",
-    short: "Um aplicativo no celular ou no computador, feito para a rotina da sua equipe.",
-    brief: "No celular ou no computador da equipe.",
-    tools: "React Native, Tauri",
+    short: "Crio aplicativos para celular e computador, alinhados à operação da sua empresa, com opção de uso offline e dados salvos na nuvem ou no próprio aparelho.",
+    lead: "Aplicativos para computador e celular",
+    who: "Para empresa que precisa de uma ferramenta própria, para a equipe ou para os clientes.",
+    includes: [
+      { name: "Feito para a sua empresa", how: "Cada aplicativo é feito para uma tarefa da empresa, como conferir o estoque, registrar uma entrega ou fechar um cálculo." },
+      { name: "Computador e celular", how: "Funciona no navegador do computador e do celular. Se fizer sentido, crio também a versão nativa para Windows, macOS, Android ou iOS." },
+      { name: "Funciona offline", how: "Se a internet cair, o aplicativo continua abrindo e salvando o trabalho." },
+      { name: "Onde ficam os dados", how: "Os dados podem ficar no próprio aparelho ou na nuvem, com backup nas duas opções." },
+    ],
+    examples: [
+      { to: "exacta", label: "Exacta", note: "Cálculo de valores exatos" },
+      { to: "cortex", label: "Cortex", note: "Busca com IA em textos, fotos e arquivos" },
+    ],
   },
   {
+    id: "integracoes",
     title: "Integrações",
-    short: "Você digita uma vez só, e os sistemas que já usa trocam a informação entre si.",
-    brief: "Você digita uma vez só.",
-    tools: "APIs REST",
+    short: "Conecto por API as ferramentas que a sua empresa já usa, como WhatsApp, meios de pagamento e planilhas, sem você precisar trocar de sistema.",
+    lead: "Integração entre as ferramentas da empresa",
+    who: "Para quem copia a mesma informação de um programa para o outro.",
+    includes: [
+      { name: "WhatsApp", how: "O cliente recebe no WhatsApp a confirmação do pedido, o lembrete do horário e o aviso de retirada." },
+      { name: "Pagamento", how: "O cliente paga com Pix ou cartão no próprio pedido, que é atualizado quando o pagamento é confirmado." },
+      { name: "Planilhas", how: "O sistema importa as planilhas da empresa e exporta os relatórios em Excel." },
+      { name: "Outros sistemas", how: "Se o seu programa de vendas, de nota ou de entrega tiver API, dá para ligar os dois." },
+    ],
+    examples: [{ to: "crm", label: "CRM de estoque e pedidos", note: "Lê e gera planilhas" }],
   },
   {
+    id: "seguranca",
     title: "Dados e segurança",
-    short: "Os dados do negócio ficam organizados, e cada pessoa vê só o que é dela.",
-    brief: "Cada pessoa vê só o que é dela.",
-    tools: "PostgreSQL, Supabase",
+    short: "Cuido da segurança em cada camada: login protegido, 2FA, acesso por perfil, pedidos e pagamentos seguros, backup, LGPD e revisão contra falhas.",
+    lead: "Proteção dos dados da empresa",
+    who: "Faz parte de todo projeto que guarda cadastro, pedido ou pagamento.",
+    includes: [
+      { name: "Login", how: "Limito as tentativas de acesso, guardo as senhas protegidas no banco e ofereço 2FA como opção." },
+      { name: "Acesso por perfil", how: "Cada funcionário acessa as telas do seu cargo, e a gerência altera esse acesso quando ele muda de função." },
+      { name: "Pedidos e pagamentos", how: "Preço e pagamento são conferidos no servidor, então ninguém altera o valor pelo navegador." },
+      { name: "Backup e LGPD", how: "Faço cópia automática dos dados, guardo o mínimo necessário e reviso as falhas antes de publicar." },
+    ],
+    examples: [{ to: "por-dentro", label: "CRM de estoque e pedidos", note: "Acesso por cargo", picture: "crm" }],
   },
   {
+    id: "automacao",
     title: "Automação e IA",
-    short: "A tarefa repetida roda sozinha, e você acha a resposta dentro dos seus documentos.",
-    brief: "A tarefa repetida roda sozinha.",
-    tools: "Busca em documentos, LLMs",
+    short: "Automatizo tarefas repetitivas e integro IA ao atendimento e à administração: busca em documentos, leitura de texto em fotos e respostas com fontes validadas pela empresa.",
+    lead: "IA com os dados da sua empresa",
+    who: "Para tarefa repetida, documento espalhado e pergunta que chega igual todo dia.",
+    includes: [
+      { name: "Perguntas e respostas", how: "A pessoa pergunta em português e recebe a resposta com o documento de onde ela saiu." },
+      { name: "Busca em fotos", how: "O texto de cupons, notas e prints também aparece na busca." },
+      { name: "Tarefas automáticas", how: "Automatizo a soma de pedidos, vendas e estoque, com as divergências marcadas para conferência." },
+      { name: "Limite da IA", how: "A IA responde com base nos documentos da empresa e avisa quando não encontra a informação. Todo o histórico de respostas fica guardado para a administração conferir." },
+    ],
+    examples: [{ to: "cortex", label: "Cortex", note: "Busca com IA em textos, fotos e arquivos" }],
   },
 ];
 
@@ -57,57 +133,57 @@ export const crm = { name: "Customer Relationship Management", meaning: "Gestão
 export const layers = [
   {
     title: "Pedidos",
-    lead: "Da loja até a aprovação",
-    calls: ["Ver a sugestão", "Ver o rascunho", "Ver a aprovação"],
+    lead: "Registro e aprovação",
+    calls: ["Ver o histórico", "Ver o rascunho", "Ver a aprovação"],
     steps: [
-      "Na loja, a pessoa conta o que tem na prateleira e preenche pelo celular.",
-      "O sistema mostra o último pedido e já sugere quanto pedir de cada produto.",
-      "Fechou sem querer? O rascunho continua lá, do ponto em que parou.",
-      "A equipe recebe, ajusta a quantidade se precisar e aprova.",
+      "A equipe registra o pedido pelo celular.",
+      "O histórico mostra a quantidade do pedido anterior.",
+      "O rascunho fica salvo se o envio for interrompido.",
+      "A gerência confere as quantidades e aprova.",
     ],
   },
   {
     title: "Estoque",
-    lead: "Cada entrada e cada saída",
-    calls: ["Ver o pedido dar baixa", "Ver a transferência", "Ver o histórico"],
+    lead: "Controle por depósito",
+    calls: ["Ver a saída", "Ver a transferência", "Ver o registro"],
     steps: [
-      "Cada depósito tem o seu saldo, produto por produto.",
-      "O pedido aprovado já desconta do depósito escolhido.",
-      "Faltou num e sobrou no outro? A transferência é feita na mesma tela.",
-      "Entrada, saída e transferência ficam no histórico, com data.",
+      "Cada depósito pode ter o saldo separado por produto.",
+      "As quantidades aprovadas saem do estoque.",
+      "A equipe pode ter a capacidade de transferir produtos entre depósitos diferentes.",
+      "Cada movimentação é registrada com data e motivo.",
     ],
   },
   {
     title: "Relatórios",
-    lead: "Os números já vêm somados",
-    calls: ["Ver os filtros", "Ver o que não bate", "Ver o arquivo pronto"],
+    lead: "Dados reunidos para consulta",
+    calls: ["Ver os filtros", "Ver as divergências", "Ver o arquivo"],
     steps: [
-      "O sistema junta sozinho os pedidos, as vendas e o estoque.",
-      "Você escolhe o período e como quer ver: por loja ou por produto.",
-      "O que não bate aparece marcado, para alguém conferir.",
-      "Sai em Excel ou PDF, pronto para imprimir ou mandar.",
+      "Pedidos, vendas e estoque alimentam os relatórios.",
+      "Os filtros mudam o período e a ordem de agrupamento das informações.",
+      "As divergências aparecem destacadas.",
+      "O arquivo pode ser gerado em Excel e PDF, ou passado direto para a impressão.",
     ],
   },
   {
     title: "Acesso",
-    lead: "Cada cargo abre a sua parte",
-    calls: ["Ver o que ela abre", "Ver o que fica fechado", "Ver a troca de cargo"],
+    lead: "Permissões por cargo",
+    calls: ["Ver as permissões", "Ver os bloqueios", "Ver a mudança de cargo"],
     steps: [
-      "Cada pessoa entra com o próprio usuário e senha.",
-      "O cargo diz quais telas ela abre e o que ela pode mudar.",
-      "O que não é do cargo dela fica fechado.",
-      "Mudou de função? A gerência troca o cargo e o acesso muda junto.",
+      "Cada funcionário tem o próprio usuário e senha.",
+      "O cargo define o que pode ser visto e alterado.",
+      "As áreas sem permissão ficam bloqueadas.",
+      "Se ocorrer uma mudança, a gerência pode alterar o cargo e atualizar as permissões.",
     ],
   },
   {
     title: "Testes",
-    lead: "Um robô usando o sistema",
-    calls: ["Ver o pedido de teste", "Ver quando dá erro", "Ver o resultado"],
+    lead: "Metodologia de testes",
+    calls: ["Ver os tipos de teste", "Ver o teste com robô", "Ver a publicação"],
     steps: [
-      "Ele abre o sistema no navegador e entra com uma conta.",
-      "Faz um pedido, aprova e confere se o estoque baixou.",
-      "Se algo dá errado, guarda a foto da tela com o erro.",
-      "No fim, apaga o que criou. Montei mais de 30 testes assim.",
+      "Durante o desenvolvimento de qualquer projeto, cada atualização é testada antes de ir ao ar.",
+      "Cada tipo de teste verifica uma parte: cálculos, telas, segurança e uso.",
+      "O robô é um desses testes e usa o sistema como uma pessoa. No CRM, montei mais de 30 testes automatizados.",
+      "A atualização é publicada quando todos os testes passam.",
     ],
   },
 ];
@@ -122,7 +198,7 @@ export const about = [
 export const facts = [
   { label: "Atendo", value: "Brasil todo, 100% remoto" },
   { label: "Idiomas", value: "Português e inglês" },
-  { label: "Fora do trabalho", value: "Filmes, jogos e ficção científica" },
+  { label: "Fora do trabalho", value: "Filmes, jogos, música, sci-fi e natureza" },
 ];
 
 /** Told by the mark: each stretch of the way divides the triangle once more. */
@@ -151,7 +227,7 @@ export const path = [
   {
     when: "2026",
     title: "CRM no varejo",
-    text: "Estoque e pedidos, com 15 pessoas usando todo dia.",
+    text: "Estoque e pedidos, com mais de 15 pessoas usando todo dia.",
     focus: "Arquitetura e IA",
     skills: ["Contratos de API", "TDD e Playwright", "LLMs e RAG", "Busca híbrida", "Avaliação de LLMs", "Python"],
   },
@@ -164,4 +240,7 @@ export const path = [
   },
 ];
 
-export const closing = "Eu te mando a proposta com o valor fechado, você testa cada etapa e ainda tem 30 dias de garantia.";
+export const closing =
+  "Primeiro a gente conversa sobre como o trabalho é feito hoje e o que precisa melhorar. Depois eu te apresento três opções, com o valor e o prazo de cada uma, para escolher a que fizer mais sentido.";
+/** The line right above the button. */
+export const invite = "Me chama e vamos conversar. Respondo em até um dia útil.";

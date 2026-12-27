@@ -41,6 +41,7 @@ const tap = (x: number) =>
     frame.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: x }));
   });
 beforeEach(() => {
+  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
   act(() => root.render(<System />));

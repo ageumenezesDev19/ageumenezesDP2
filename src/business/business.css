@@ -455,7 +455,6 @@ button {
   font-weight: 600;
 }
 
-.card .tools,
 .card dd,
 .card p {
   color: var(--soft);
@@ -504,6 +503,7 @@ button {
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
+    transition: color 160ms ease;
   }
 
   & .title::before {
@@ -567,6 +567,77 @@ button {
   opacity: 0;
 }
 
+.code .line {
+  position: relative;
+  display: block;
+  width: fit-content;
+}
+
+.code .line > span {
+  display: block;
+}
+
+/* Its turn on the opening: the lines are written, one letter at a time, and then run once. */
+@media (prefers-reduced-motion: no-preference) {
+  .code[data-writing] {
+    & .line {
+      --wait: calc(300ms + var(--i) * 900ms);
+      --pace: 820ms steps(var(--letters)) var(--wait);
+    }
+
+    & .line > span {
+      animation: type var(--pace) backwards;
+    }
+
+    & .line::after {
+      content: "";
+      position: absolute;
+      inset: 0.15em 0;
+      border-left: 0.14em solid var(--amber);
+      opacity: 0;
+      animation: caret var(--pace);
+    }
+
+    & pre::before {
+      animation: run-once 1.5s steps(3, jump-none) 4.1s;
+    }
+  }
+}
+
+@keyframes type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes caret {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+}
+
+@keyframes run-once {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(200%);
+  }
+}
+
 .code[data-on] pre::before {
   opacity: 1;
   animation: run-code 1.6s steps(3, jump-none) infinite;
@@ -576,71 +647,6 @@ button {
   to {
     transform: translateY(200%);
   }
-}
-
-/* What each drawing does while its window is chosen: it works, once. */
-.art * {
-  transform-box: fill-box;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .window[data-on] {
-    & .grow-x {
-      transform-origin: 0 50%;
-      animation: grow-x 520ms var(--ease) both;
-    }
-
-    & .grow-y {
-      transform-origin: 50% 100%;
-      animation: grow-y 620ms var(--ease) both;
-    }
-
-    & .grow-y:nth-of-type(2n) {
-      animation-delay: 70ms;
-    }
-
-    & .grow-y:nth-of-type(3n) {
-      animation-delay: 130ms;
-    }
-
-    & .rise {
-      animation: rise 460ms 120ms var(--ease) both;
-    }
-
-    & .press {
-      transform-origin: center;
-      animation: press 700ms 420ms ease both;
-    }
-
-    & .draw {
-      stroke-dasharray: 1;
-      animation: draw 700ms 200ms ease both;
-    }
-  }
-
-  .travel {
-    offset-path: path("M52 30H80V48H108");
-    animation: travel 1.8s linear infinite;
-    animation-play-state: paused;
-  }
-
-  .travel.late {
-    offset-path: path("M52 66H80V48H108");
-    animation-delay: -0.9s;
-  }
-
-  [data-on] .travel {
-    animation-play-state: running;
-  }
-}
-
-.travel {
-  offset-path: path("M52 30H80V48H108");
-  offset-distance: 40%;
-}
-
-.travel.late {
-  offset-path: path("M52 66H80V48H108");
 }
 
 /* The board at work. What comes in waits its turn; what goes out does not hold anyone. */
@@ -743,44 +749,9 @@ button {
   }
 }
 
-@keyframes grow-x {
-  from {
-    transform: scaleX(0.2);
-  }
-}
-
-@keyframes grow-y {
-  from {
-    transform: scaleY(0.1);
-  }
-}
-
-@keyframes rise {
-  from {
-    transform: translateY(8px);
-    opacity: 0.3;
-  }
-}
-
 @keyframes press {
   50% {
     transform: scale(0.86);
-  }
-}
-
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-
-@keyframes travel {
-  from {
-    offset-distance: 0%;
-  }
-
-  to {
-    offset-distance: 100%;
   }
 }
 
@@ -796,6 +767,141 @@ button {
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+.room {
+  display: none;
+}
+
+/* Standing up: drawings of its own, each one whole in the frame, on a map the camera walks over. */
+.scene[data-upright] {
+  aspect-ratio: 6 / 5;
+}
+
+.phone-camera,
+.phone-map {
+  position: absolute;
+  inset: 0;
+}
+
+.phone-panel {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+
+  /* A little past the frame: at rest its corners are out of sight. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -7px;
+    border: 1px solid #33477a;
+    border-radius: 16px;
+    background: #1a2646;
+  }
+
+  & svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &[data-on],
+  [data-moving] > & {
+    visibility: visible;
+  }
+
+  [data-moving] > &:not([data-on]) {
+    opacity: 0.6;
+  }
+}
+
+.phone-wires {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+
+  & path {
+    fill: none;
+    stroke: #7f95cc;
+    stroke-width: 2.5px;
+    stroke-dasharray: 7 6;
+    vector-effect: non-scaling-stroke;
+  }
+
+  & path[data-live] {
+    stroke: var(--amber);
+  }
+}
+
+.phone-label {
+  position: absolute;
+  translate: -50% calc(-100% - 14px);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--amber);
+}
+
+.phone-parcel {
+  position: absolute;
+  left: var(--x2);
+  top: var(--y2);
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .phone-map {
+    /* The same time as TRAVEL. */
+    transition: transform 1050ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  .phone-panel {
+    transition: opacity 320ms ease;
+  }
+
+  .phone-panel svg[data-turn] {
+    animation: turn 300ms var(--ease);
+  }
+
+  .phone-wires path[data-live] {
+    animation: flow 900ms linear infinite;
+  }
+
+  .phone-parcel {
+    animation: along 1050ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+}
+
+@keyframes along {
+  0%,
+  14% {
+    left: var(--x0);
+    top: var(--y0);
+  }
+
+  50% {
+    left: var(--x1);
+    top: var(--y1);
+  }
+
+  86%,
+  100% {
+    left: var(--x2);
+    top: var(--y2);
+  }
 }
 
 .board {
@@ -967,6 +1073,171 @@ button {
   display: none;
 }
 
+.card .invite {
+  font-weight: 600;
+  color: var(--white);
+}
+
+/* What comes with a service, and the projects that show it. */
+.detail {
+  & h3 {
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+
+  & dl {
+    display: grid;
+  }
+
+  & dt {
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--white);
+  }
+
+  & dd {
+    line-height: 1.38;
+    text-wrap: pretty;
+  }
+
+  & .proof {
+    display: flex;
+    align-items: flex-start;
+  }
+
+  & .proof a {
+    flex: none;
+    border-radius: 8px;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+    color: #fbbf55;
+  }
+
+  & .proof b {
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  & .proof a[data-alone] {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.9em;
+  }
+
+  & .proof img {
+    display: block;
+    height: auto;
+    border: 1px solid rgb(170 190 230 / 0.3);
+    border-radius: 8px;
+    transition: border-color 160ms ease;
+  }
+
+  & .proof small {
+    display: block;
+    margin-top: 0.15em;
+    font-size: 1em;
+    font-weight: 400;
+    color: var(--soft);
+  }
+}
+
+/* On the stage the windows are the menu: one service is open and the others wait. */
+.biz[data-staged] {
+  & .service {
+    display: contents;
+  }
+
+  & .pick {
+    padding: 0;
+    border-radius: 10px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    color: #c3cbdd;
+    transition: color 160ms ease, scale 140ms var(--ease);
+
+    &:active {
+      scale: 0.97;
+    }
+
+    /* Amber already says which one is open. */
+    &:focus-visible {
+      outline-color: var(--white);
+    }
+
+    & .frame {
+      display: block;
+      flex: none;
+      aspect-ratio: var(--pane-w) / var(--pane-h);
+      outline: 2px solid transparent;
+      outline-offset: 3px;
+      transition: outline-color 160ms ease;
+    }
+
+    &[aria-pressed="true"] {
+      color: #fbbf55;
+
+      & .frame {
+        outline-color: var(--amber);
+      }
+    }
+  }
+
+  & .detail {
+    display: none;
+  }
+
+  & .service[data-on] .detail {
+    display: block;
+  }
+
+  & .detail :is(.picture, .name) {
+    display: none;
+  }
+
+  /* Resting on the card: a floating shadow would fall over the names. */
+  & .window[data-docked] {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+
+    & .title {
+      color: transparent;
+    }
+  }
+
+  /* The block, not its lines: moved lines would count as text still to scroll to. */
+  & .service[data-on] .told {
+    animation: tell 200ms var(--ease);
+  }
+}
+
+@keyframes tell {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .detail .proof a:hover img {
+    border-color: var(--amber);
+  }
+
+  .biz[data-staged] .pick[aria-pressed="false"]:hover {
+    color: var(--white);
+
+    & .frame {
+      outline-color: rgb(170 190 230 / 0.45);
+    }
+  }
+}
+
 /* One control for the five parts, on every screen. */
 .layers {
   display: flex;
@@ -1122,7 +1393,8 @@ button {
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: max(100svh, 640px);
+    /* The upper end is for windows with no end, as search engines open: there the opening stays an opening. */
+    min-height: clamp(640px, 100svh, 1100px);
     padding: 92px 20px 0;
     background: radial-gradient(ellipse 110% 60% at 60% 70%, #22304f, #121a2e 60%, var(--navy));
   }
@@ -1374,18 +1646,66 @@ button {
     margin-bottom: -28px;
   }
 
-  & :is(.skills, .path) {
+  & :is(.services, .path) {
     display: grid;
     gap: 20px;
   }
 
-  & .skills {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 26px 22px;
+  /* Nothing to choose here: the six are open, one after the other. */
+  & .services {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 34px 28px;
   }
 
-  & .skills .frame {
-    margin-bottom: 10px;
+  & .pick {
+    display: none;
+  }
+
+  & .detail .picture {
+    max-width: 260px;
+    margin-bottom: 12px;
+  }
+
+  & .detail h3 {
+    margin-bottom: 4px;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  & .detail .name {
+    display: block;
+    font-size: 20px;
+    color: #fbbf55;
+  }
+
+  & .detail .who {
+    margin-bottom: 14px;
+  }
+
+  & .detail dl {
+    gap: 11px;
+  }
+
+  & .detail .proof {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    font-size: 14px;
+
+    & a:not([data-alone]) {
+      flex: 1;
+      max-width: 120px;
+    }
+
+    & img {
+      width: 100%;
+      margin-bottom: 5px;
+    }
+
+    & [data-alone] img {
+      width: 110px;
+      margin: 0;
+    }
   }
 
   & .path > li {
@@ -1418,17 +1738,10 @@ button {
     margin-inline: auto;
   }
 
-  & .skills dt,
   & .path h3 {
     font-size: 19px;
     font-weight: 700;
     margin-bottom: 3px;
-  }
-
-  & .tools {
-    font-size: 14px;
-    margin-top: 3px;
-    color: #93a1c0;
   }
 
   & .prose {
@@ -1541,9 +1854,11 @@ button {
 
   & video {
     display: block;
-    width: 100%;
-    height: 100%;
-    /* Same shape as the frame: this only hides what is left over when a pixel is rounded. */
+    /* A pixel past every edge: rounded down, it would let the picture under it show in a line. */
+    width: calc(100% + 2px);
+    max-width: none;
+    height: calc(100% + 2px);
+    margin: -1px;
     object-fit: cover;
     opacity: 0;
   }
@@ -1880,8 +2195,16 @@ button {
   & .hero .pitch {
     font-size: calc(1.75 * var(--u));
     width: calc(32 * var(--u));
-    min-height: 5.9em;
+    min-height: 7em;
     color: #c3cbdd;
+  }
+
+  /* Twice the words in the same room, so the buttons stay where they are. */
+  & .hero .pitch[data-long] {
+    font-size: calc(1.35 * var(--u));
+    width: calc(34 * var(--u));
+    min-height: calc(7 * 1.75 * var(--u));
+    text-wrap: pretty;
   }
 
   & .actions {
@@ -1930,37 +2253,108 @@ button {
     }
   }
 
-  /* The heading of each area is the window itself, which lands on the frame. */
-  & .skills {
+  /* The menu on the left, as tall as what it opens. */
+  & .services {
     display: grid;
-    grid-template-columns: repeat(3, calc(15.6 * var(--u)));
-    gap: calc(1.9 * var(--u)) calc(2.2 * var(--u));
-    font-size: calc(1.34 * var(--u));
-    line-height: 1.4;
+    grid-template-columns: calc(16.6 * var(--u)) calc(35.9 * var(--u));
+    grid-template-rows: repeat(6, auto);
+    justify-content: start;
+    align-content: start;
+    gap: calc(0.8 * var(--u)) calc(3 * var(--u));
+    margin-top: calc(-1.2 * var(--u));
   }
 
-  & .skills dt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  & .pick {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: calc(1 * var(--u));
+    font-size: calc(1.22 * var(--u));
+    text-align: left;
   }
 
   & .frame {
-    width: calc(13.6 * var(--u));
-    height: calc(9.96 * var(--u));
-    margin-bottom: calc(0.7 * var(--u));
-
-    & .art {
-      display: none;
-    }
+    width: calc(7.4 * var(--u));
+    border-radius: calc(0.45 * var(--u));
   }
 
-  & .tools {
-    font-size: calc(1.24 * var(--u));
-    margin-top: calc(0.15 * var(--u));
-    color: #93a1c0;
+  & .detail {
+    grid-area: 1 / 2 / -1 / 3;
+    /* Never pushes the rows of the menu apart. */
+    height: 0;
+
+    & h3 {
+      margin-bottom: calc(0.5 * var(--u));
+      font-size: calc(2.05 * var(--u));
+      line-height: 1.12;
+    }
+
+    & .who {
+      margin-bottom: calc(0.95 * var(--u));
+      font-size: calc(1.26 * var(--u));
+      line-height: 1.4;
+    }
+
+    & dl {
+      gap: calc(0.7 * var(--u));
+    }
+
+    & dt {
+      font-size: calc(1.3 * var(--u));
+    }
+
+    & dd {
+      font-size: max(13px, 1.22 * var(--u));
+    }
+
+    & .proof {
+      gap: calc(1 * var(--u));
+      margin-top: calc(1.25 * var(--u));
+      font-size: calc(1.06 * var(--u));
+
+      & img {
+        width: calc(7.4 * var(--u));
+        margin-bottom: calc(0.4 * var(--u));
+      }
+
+      & [data-alone] img {
+        width: calc(8.2 * var(--u));
+        margin: 0;
+      }
+
+      /* Two that say something share the row, each with its words beside it. */
+      & a:not([data-alone]):has(small) {
+        flex: 0 1 auto;
+        display: flex;
+        align-items: flex-start;
+        gap: 0.8em;
+        line-height: 1.25;
+
+        & img {
+          width: calc(6.6 * var(--u));
+          margin: 0;
+        }
+
+        & small {
+          max-width: 19ch;
+        }
+      }
+
+      /* Four of them, two by two and one line each. */
+      &:has(> :nth-child(4)) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: calc(0.7 * var(--u)) calc(1 * var(--u));
+
+        & a:has(small):not([data-alone]) {
+          align-items: center;
+
+          & img {
+            width: calc(4.8 * var(--u));
+          }
+        }
+      }
+    }
   }
 
   & .projects {
@@ -2016,7 +2410,7 @@ button {
 
   & .after .body {
     padding-left: calc(37 * var(--u));
-    padding-top: calc(1.9 * var(--u));
+    padding-top: calc(2.8 * var(--u));
   }
 
   & .prose {
@@ -2044,7 +2438,8 @@ button {
   }
 
   & .promise {
-    max-width: calc(38 * var(--u));
+    max-width: calc(45 * var(--u));
+    text-wrap: pretty;
   }
 
   & .system {
@@ -2094,7 +2489,6 @@ button {
   & .steps {
     flex: 1;
     display: grid;
-    grid-auto-rows: 1fr;
     gap: calc(0.45 * var(--u));
 
     & button {
@@ -2154,10 +2548,11 @@ button {
 
   & .facts {
     display: grid;
-    grid-template-columns: repeat(3, auto);
-    gap: calc(2.6 * var(--u));
+    /* One line each: a second one would push the link to the edge of the card. */
+    grid-template-columns: repeat(3, max-content);
+    gap: calc(2 * var(--u));
     margin-top: calc(0.6 * var(--u));
-    font-size: calc(1.35 * var(--u));
+    font-size: calc(1.3 * var(--u));
 
     & dt {
       font-weight: 700;
@@ -2166,6 +2561,12 @@ button {
 }
 
 /* The stage on a phone. Text keeps its size in pixels; only the scene is in units. */
+/* What a phone on its side takes from each side, for the script to read. */
+.biz {
+  --notch-left: env(safe-area-inset-left, 0px);
+  --notch-right: env(safe-area-inset-right, 0px);
+}
+
 .biz[data-mode="tall"] {
   --text: max(15.5px, 2.5 * var(--u));
   --pad: calc(5 * var(--u));
@@ -2273,6 +2674,16 @@ button {
     flex-direction: column;
     justify-content: flex-end;
     color: #cdd5e6;
+
+    /* Three lines are all the room there is under him. */
+    @media (max-width: 359px) {
+      font-size: 13.8px;
+    }
+  }
+
+  & .hero .pitch[data-long] {
+    font-size: clamp(12.8px, 3.45 * var(--u), 20px);
+    line-height: 1.38;
   }
 
   & .actions {
@@ -2359,36 +2770,92 @@ button {
     }
   }
 
-  & .skills {
+  & .services {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: space-between;
-    gap: 8px calc(4 * var(--u));
-    font-size: max(13px, 2.1 * var(--u));
-    line-height: 1.32;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 9px calc(3 * var(--u));
+    min-height: 0;
+    padding-top: 4px;
   }
 
-  & .skills dt {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+  & .pick {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(11.5px, 3.2 * var(--u), 17px);
+    text-align: center;
   }
 
   & .frame {
-    width: calc(var(--pane-w) * var(--docked) * var(--u));
-    height: calc(var(--pane-h) * var(--docked) * var(--u));
-    margin-bottom: 6px;
-
-    & .art {
-      display: none;
-    }
+    width: 86%;
+    border-radius: 7px;
   }
 
-  & .skills .tools {
-    display: none;
+  & #o-que-faco .body {
+    overflow: hidden;
+  }
+
+  & .detail {
+    order: 1;
+    grid-column: 1 / -1;
+    height: 100%;
+    padding-top: 6px;
+
+    & .reading {
+      height: 100%;
+    }
+
+    & h3 {
+      margin-bottom: 5px;
+      font-size: clamp(18px, 5.2 * var(--u), 30px);
+    }
+
+    & .who {
+      margin-bottom: 12px;
+      line-height: 1.38;
+    }
+
+    & :is(.who, dd) {
+      font-size: clamp(14px, 3.7 * var(--u), 20px);
+    }
+
+    & dl {
+      gap: 10px;
+    }
+
+    & dt {
+      font-size: clamp(15px, 3.95 * var(--u), 21px);
+    }
+
+    & .proof {
+      flex-wrap: wrap;
+      gap: 12px 10px;
+      margin-top: 15px;
+      font-size: clamp(12.5px, 3.3 * var(--u), 17px);
+
+      & a:not([data-alone]) {
+        flex: 1;
+      }
+
+      /* Four in one row would be too small to see. */
+      &:has(> :nth-child(4)) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      & img {
+        width: 100%;
+        margin-bottom: 5px;
+      }
+
+      & [data-alone] img {
+        width: clamp(92px, 26 * var(--u), 200px);
+        margin: 0;
+      }
+    }
   }
 
   & .projects {
@@ -2422,16 +2889,31 @@ button {
     }
   }
 
-  /* The frame keeps its shape: when the card is short it gets narrower, it never crops. */
   & .projects .screen {
-    width: min(100cqw, 160cqh);
+    width: 100cqw;
     border-width: 1px 0;
     border-radius: 0;
   }
 
   & .projects .view[data-tall] .screen {
-    width: min(100cqw, 120cqh);
     aspect-ratio: 6 / 5;
+  }
+
+  /* Too low to reach both edges: it keeps its shape and stands as a framed picture, as wide as the words at most. */
+  @container (min-aspect-ratio: 1.62) {
+    & .projects .view:not([data-tall]) .screen {
+      width: min(100cqw - 2 * var(--pad), 160cqh);
+      border-width: 1px;
+      border-radius: 12px;
+    }
+  }
+
+  @container (min-aspect-ratio: 1.215) {
+    & .projects .view[data-tall] .screen {
+      width: min(100cqw - 2 * var(--pad), 120cqh);
+      border-width: 1px;
+      border-radius: 12px;
+    }
   }
 
   & .projects figcaption {
@@ -2536,16 +3018,23 @@ button {
     }
   }
 
+  /* Six lines: a little smaller and without the name, so the picture still reaches both edges. */
+  @media (max-height: 799px) {
+    & .projects figcaption[data-long] {
+      padding-block: 7px 6px;
+      font-size: 14px;
+      line-height: 1.34;
+
+      & h3 {
+        display: none;
+      }
+    }
+  }
+
   /* On a low phone the words give way, so the picture stays large. */
   @media (max-height: 640px) {
     & :is(#projetos, #sites) .body {
       padding-block: 14px 10px;
-    }
-
-    /* Too low to reach both edges: it stands as a framed picture instead. */
-    & .projects .view[data-tall] .screen {
-      border-width: 1px;
-      border-radius: 12px;
     }
 
     & :is(#projetos, #sites) h2 {
@@ -2564,16 +3053,21 @@ button {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
+    gap: 12px;
     min-height: 0;
   }
 
-  /* From edge to edge, and never so tall that the text has to give way. */
+  /* From edge to edge, and as tall as the text lets it be: the camera shows what fits. */
   & .scene {
-    flex: none;
-    align-self: center;
-    width: min(100% + 2 * var(--pad), (var(--card-h) * var(--u) - 256px) * 1.6);
+    flex: 1;
+    min-height: 0;
+    width: calc(100% + 2 * var(--pad));
+    margin-inline: calc(-1 * var(--pad));
     border-width: 1px 0;
+
+    &[data-upright] {
+      aspect-ratio: auto;
+    }
   }
 
   & .board {
@@ -2620,14 +3114,17 @@ button {
     }
   }
 
-  /* With the browser's bars open: one step at a time, with its bars on top, like a story. */
-  @media (max-height: 799px) {
+  /* On a phone: one step at a time, with its bars on top, like a story, and the rest of the room for the drawing. */
+  @media (max-height: 799px), (max-width: 599px) {
     & .steps {
       position: relative;
       display: flex;
       gap: 5px;
-      padding-bottom: calc(2 * 1.4em + 6px);
       font-size: var(--text);
+
+      @media (max-width: 359px) {
+        font-size: 14px;
+      }
 
       & li {
         flex: 1;
@@ -2667,19 +3164,28 @@ button {
     & .story h3 {
       margin-bottom: 0;
     }
+
+    & .room {
+      display: grid;
+      padding-top: 4px;
+      font-size: var(--text);
+      line-height: 1.4;
+      visibility: hidden;
+
+      @media (max-width: 359px) {
+        font-size: 14px;
+      }
+
+      & span {
+        grid-area: 1 / 1;
+      }
+    }
   }
 
   /* The lowest phones: the button matters more than the title, and the names below already say the part. */
   @media (max-height: 620px) {
     & .story h3 {
       display: none;
-    }
-
-    /* Too low to reach both edges: it stands as a framed picture instead. */
-    & .scene {
-      width: min(100%, (var(--card-h) * var(--u) - 276px) * 1.6);
-      border-width: 1px;
-      border-radius: 12px;
     }
   }
 
@@ -2697,24 +3203,27 @@ button {
   }
 
   & .prose {
-    --above: 0px;
-    --below: 0px;
     display: grid;
     align-content: start;
     gap: 11px;
-    height: 100%;
     line-height: 1.42;
+  }
+
+  & .reading > div {
+    --above: 0px;
+    --below: 0px;
+    height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: none;
     mask-image: linear-gradient(transparent, #000 var(--above), #000 calc(100% - var(--below)), transparent calc(100% - var(--below) * 0.42));
   }
 
-  & .reading[data-above] .prose {
+  & .reading[data-above] > div {
     --above: 26px;
   }
 
-  & .reading[data-below] .prose {
+  & .reading[data-below] > div {
     --below: 92px;
   }
 
@@ -2912,6 +3421,337 @@ button {
     & h2 {
       font-size: 25px;
       margin-bottom: 10px;
+    }
+  }
+}
+
+/* The same phone on its side: low and wide, so what is seen goes on the left and what is read on the right. */
+.biz[data-mode="tall"][data-lying] {
+  --text: 14.5px;
+  --pad: 18px;
+  --picture: min(46%, 1.2 * var(--card-h) * var(--u));
+  line-height: 1.4;
+
+  & .bar {
+    height: 50px;
+  }
+
+  & .menu .toggle {
+    top: 2px;
+  }
+
+  & .menu nav a {
+    min-height: 44px;
+  }
+
+  & .pager {
+    inset: auto 0 0;
+
+    & a {
+      height: 22px;
+    }
+  }
+
+  & .hero {
+    padding: 50px calc(var(--edge) + 5 * var(--u)) 22px;
+  }
+
+  & .intro {
+    justify-content: center;
+    width: calc(39 * var(--u));
+  }
+
+  & h1 {
+    font-size: calc(5 * var(--u));
+  }
+
+  & .role {
+    margin-top: 7px;
+    font-size: max(16px, 2.3 * var(--u));
+  }
+
+  & .hero .pitch,
+  & .hero .pitch[data-long] {
+    justify-content: flex-start;
+    min-height: 5.6em;
+    margin-top: 12px;
+    font-size: clamp(13.5px, 1.85 * var(--u), 19px);
+    line-height: 1.4;
+  }
+
+  & .actions {
+    justify-content: start;
+    grid-template-columns: auto auto;
+    margin-top: 10px;
+  }
+
+  & .actions .button {
+    min-height: 44px;
+    padding: 0 calc(1.8 * var(--u));
+    font-size: clamp(13px, 1.8 * var(--u), 18px);
+  }
+
+  & .window .title {
+    flex-basis: 19px;
+    font-size: clamp(8px, 1.12 * var(--u), 13px);
+  }
+
+  & .card {
+    border-radius: 16px;
+  }
+
+  & .body {
+    padding: 13px var(--pad);
+  }
+
+  & h2,
+  & :is(#projetos, #sites) h2 {
+    margin-bottom: 8px;
+    font-size: clamp(20px, 2.7 * var(--u), 30px);
+    line-height: 1.1;
+  }
+
+  & .head h2 {
+    margin-bottom: 3px;
+  }
+
+  & .note {
+    font-size: 13px;
+  }
+
+  /* The menu on one side and the open service on the other. */
+  & #o-que-faco .body {
+    display: grid;
+    grid-template-columns: repeat(3, calc(11 * var(--u))) minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    column-gap: calc(1 * var(--u));
+
+    & h2 {
+      grid-column: 1 / 4;
+    }
+  }
+
+  & .services {
+    display: contents;
+  }
+
+  & .pick {
+    gap: 5px;
+    margin-bottom: 8px;
+    font-size: clamp(11px, 1.45 * var(--u), 15px);
+
+    @media (max-height: 330px) {
+      gap: 4px;
+      margin-bottom: 5px;
+      font-size: 10.5px;
+    }
+  }
+
+  & .frame {
+    width: 90%;
+
+    @media (max-height: 330px) {
+      width: 74%;
+    }
+  }
+
+  & .detail {
+    grid-area: 1 / 4 / -1 / 5;
+    min-height: 0;
+    padding: 0 0 0 calc(1.6 * var(--u));
+
+    & h3 {
+      font-size: clamp(17px, 2.2 * var(--u), 24px);
+    }
+
+    & .who {
+      margin-bottom: 9px;
+    }
+
+    & :is(.who, dd) {
+      font-size: clamp(13.5px, 1.8 * var(--u), 18px);
+    }
+
+    & dt {
+      font-size: clamp(14px, 1.9 * var(--u), 19px);
+    }
+
+    & .proof {
+      font-size: 13px;
+    }
+  }
+
+  /* The picture takes the whole height of the card, against its left edge. */
+  & :is(#sites, #projetos, #por-dentro) .body {
+    display: grid;
+    grid-template-columns: var(--picture) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: var(--pad);
+    padding: 0 var(--pad) 0 0;
+    overflow: hidden;
+
+    & > :is(h2, .head) {
+      grid-area: 1 / 2;
+      padding-top: 14px;
+    }
+  }
+
+  & .projects,
+  & .projects figure,
+  & .system {
+    display: contents;
+  }
+
+  & .projects .view,
+  & .scene {
+    grid-area: 1 / 1 / -1 / 2;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0;
+    aspect-ratio: auto;
+    border-width: 0 1px 0 0;
+    border-radius: 15px 0 0 15px;
+    overflow: hidden;
+  }
+
+  & .projects .view .screen,
+  & .projects .view[data-tall] .screen {
+    width: max(100cqw, 120cqh);
+    border-width: 0;
+    border-radius: 0;
+  }
+
+  & .projects .view {
+    border-right: 1px solid var(--line);
+    background: #0f182c;
+  }
+
+  & .projects figcaption,
+  & .projects figcaption[data-long] {
+    grid-area: 2 / 2;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 0 0 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    font-size: clamp(13.5px, 1.8 * var(--u), 18px);
+    line-height: 1.38;
+  }
+
+  & .projects .link {
+    margin-block: 0;
+  }
+
+  & .projects .list {
+    grid-area: 3 / 2;
+    margin-bottom: 12px;
+
+    & button {
+      min-height: 40px;
+      font-size: clamp(12px, 1.6 * var(--u), 16px);
+    }
+  }
+
+  & .layers {
+    grid-area: 2 / 2;
+    align-self: start;
+    margin-top: 9px;
+
+    & button {
+      min-height: 38px;
+      font-size: clamp(11px, 1.5 * var(--u), 15px);
+    }
+  }
+
+  & #por-dentro .body {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  & .story {
+    grid-area: 3 / 2;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 4px 0 12px;
+
+    & .next {
+      flex: none;
+      margin-top: auto;
+    }
+  }
+
+  & .steps,
+  & .room {
+    font-size: clamp(13.5px, 1.8 * var(--u), 18px);
+  }
+
+  /* He stands on the left and the words beside him. */
+  & .after .body {
+    padding: 14px var(--pad) 10px calc(var(--last) * 0.75 * var(--u) + 3 * var(--u));
+  }
+
+  & .prose {
+    gap: 9px;
+    font-size: clamp(13.5px, 1.8 * var(--u), 18px);
+    line-height: 1.4;
+  }
+
+  & #trajetoria .body {
+    display: block;
+    mask-image: linear-gradient(#000 calc(100% - 34px), transparent);
+  }
+
+  & .path {
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 14px 26px;
+    padding-bottom: 30px;
+
+    & .when {
+      font-size: 17px;
+    }
+
+    & h3 {
+      font-size: 14px;
+    }
+
+    & :is(p, .stack) {
+      font-size: 12.5px;
+      line-height: 1.34;
+    }
+  }
+
+  & .closing .body {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 9px 18px;
+    padding-right: calc(var(--last) * 0.75 * var(--u) + 2 * var(--u));
+
+    & > :is(h2, p) {
+      grid-column: 1 / -1;
+    }
+
+    & h2 {
+      margin: 0;
+      font-size: clamp(21px, 3.3 * var(--u), 38px);
+    }
+
+    & p {
+      font-size: clamp(13.5px, 1.85 * var(--u), 19px);
+      line-height: 1.4;
+    }
+
+    & .button {
+      min-height: 46px;
+    }
+
+    & .link {
+      align-self: center;
+      min-width: 0;
+      font-size: 13.5px;
     }
   }
 }

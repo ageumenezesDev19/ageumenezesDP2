@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
 /** A text that scrolls inside its card when it does not fit, and says so. */
-export function Reading({ children }: { children: ReactNode }) {
+export function Reading({ children, className = "prose" }: { children: ReactNode; className?: string }) {
   const frame = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLDivElement>(null);
 
@@ -28,7 +28,7 @@ export function Reading({ children }: { children: ReactNode }) {
 
   return (
     <div className="reading" data-fresh="" ref={frame}>
-      <div className="prose" ref={text}>
+      <div className={className} ref={text}>
         {children}
       </div>
       <button type="button" className="more" aria-label="Ver o resto do texto" onClick={on}>

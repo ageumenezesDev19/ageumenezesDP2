@@ -1,13 +1,15 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { AreaArt } from "./Art";
-import { about, areas, closing, crm, email, facts, linkedin, name, path, pitch, role, whatsapp } from "./content";
+import { about, areas, closing, crm, email, facts, invite, linkedin, name, path, pitch, role, triangle, whatsapp } from "./content";
 import { Logo } from "./Logo";
 import { Menu } from "./Menu";
 import { ProjectGallery } from "./ProjectGallery";
 import { projects } from "./projects";
 import { Reading } from "./Reading";
+import { Services } from "./Services";
 import { startStage } from "./stage";
 import { System } from "./System";
+import { useWork } from "./work";
 import { toPath, triangles } from "./fractal";
 
 const PHOTO_SIZES = "(min-width: 1024px) 45vw, 90vw";
@@ -37,15 +39,21 @@ const Cut = ({ photo }: { photo: string }) => (
 );
 
 type AreaProps = { area: number; onArea: (area: number) => void };
+type HeroProps = AreaProps & { onCode: boolean };
+type WindowsProps = AreaProps & { service: number; setOnCode: (on: boolean) => void; onPick: (area: number) => void };
 
-function Hero({ area, onArea }: AreaProps) {
+/** Letters that fit on the opening at full size. */
+const LONG = 130;
+
+function Hero({ area, onArea, onCode }: HeroProps) {
+  const sentence = area >= 0 ? areas[area].short : onCode ? triangle : pitch;
   return (
     <section className="hero" id="inicio" data-hero="" aria-label="Apresentação">
       <div className="intro">
         <h1>{name}</h1>
         <p className="role">{role}</p>
-        <p className="pitch" aria-live="polite">
-          {area < 0 ? pitch : areas[area].short}
+        <p className="pitch" aria-live="polite" data-long={sentence.length > LONG || undefined}>
+          {sentence}
         </p>
         <div className="actions">
           <a className="button solid" href={whatsapp} target="_blank" rel="noreferrer">
@@ -72,8 +80,30 @@ function Hero({ area, onArea }: AreaProps) {
   );
 }
 
+/** The lines of triangulo.ts, and how many letters each has. */
+const CODE: [number, React.ReactNode][] = [
+  [22, <i>{"// função do triângulo"}</i>],
+  [
+    23,
+    <>
+      <b>const</b> soma = (linha) ={">"}
+    </>,
+  ],
+  [
+    21,
+    <>
+      {"  linha."}
+      <u>map</u>
+      {"((n, i) =>"}
+    </>,
+  ],
+  [22, "    n ^ linha[i + 1]);"],
+];
+
 /** The windows of his cover: one per area, and the few lines that draw the triangle. */
-function FloatingWindows({ area, onArea }: AreaProps) {
+function FloatingWindows({ area, onArea, service, setOnCode, onPick }: WindowsProps) {
+  const group = useRef<HTMLDivElement>(null);
+  const working = useWork(group, area, service);
   const leaving = useRef(0);
   const enter = (next: number) => {
     window.clearTimeout(leaving.current);
@@ -83,7 +113,7 @@ function FloatingWindows({ area, onArea }: AreaProps) {
     leaving.current = window.setTimeout(() => onArea(-1), 260);
   };
   return (
-    <div className="windows" role="group" aria-label="Áreas em que trabalho">
+    <div className="windows" role="group" aria-label="Áreas em que trabalho" ref={group}>
       {areas.map(({ title }, i) => (
         <button
           key={title}
@@ -92,24 +122,31 @@ function FloatingWindows({ area, onArea }: AreaProps) {
           data-window=""
           data-on={area === i || undefined}
           aria-pressed={area === i}
-          onClick={() => enter(i)}
+          onClick={() => onPick(i)}
           onFocus={(event) => event.currentTarget.matches(":focus-visible") && enter(i)}
           onPointerEnter={(event) => event.pointerType === "mouse" && enter(i)}
           onPointerLeave={(event) => event.pointerType === "mouse" && leave()}
         >
           <span className="title">{title}</span>
-          <AreaArt area={i} />
+          <AreaArt area={i} live={working === i} />
         </button>
       ))}
-      <div className="window code" data-window="" data-code="" aria-hidden="true">
+      <div
+        className="window code"
+        data-window=""
+        data-code=""
+        data-writing={working === areas.length || undefined}
+        aria-hidden="true"
+        onPointerEnter={(event) => setOnCode(event.pointerType === "mouse")}
+        onPointerLeave={() => setOnCode(false)}
+      >
         <span className="title">triangulo.ts</span>
         <pre>
-          <i>{"// soma os dois de cima"}</i>
-          {"\n"}
-          <b>const</b> soma = (linha) ={">"}
-          {"\n  linha."}
-          <u>map</u>
-          {"((n, i) =>\n    n ^ linha[i + 1]);"}
+          {CODE.map(([letters, line], i) => (
+            <span key={letters} className="line" style={{ "--i": i, "--letters": letters } as CSSProperties}>
+              <span>{line}</span>
+            </span>
+          ))}
         </pre>
       </div>
       <svg className="net" data-net="" aria-hidden="true">
@@ -187,24 +224,68 @@ const STOPS = [
 export function Business() {
   const root = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState(-1);
-  useEffect(() => startStage(root.current!), []);
+  const [onCode, setOnCode] = useState(false);
+  /** Past the opening, the mark is only the way back to it. */
+  const away = useRef(false);
+  /** The service open in the card: the one last tapped on the opening, or named in the address. */
+  const [service, setService] = useState(0);
+  useEffect(() => {
+    const page = root.current!;
+    const pick = (event: Event) => {
+      const wanted = areas.findIndex(({ id }) => id === (event as CustomEvent<string>).detail);
+      if (wanted >= 0) setService(wanted);
+    };
+    page.addEventListener("project", pick);
+    const stop = startStage(page);
+    return () => {
+      page.removeEventListener("project", pick);
+      stop();
+    };
+  }, []);
   const onArea = (next: number) => {
     setArea(next);
+    if (next >= 0) setOnCode(false);
     root.current!.dispatchEvent(new CustomEvent("area", { detail: next }));
   };
-  // A chosen area belongs to the opening: it lets go once the cards start to move.
-  useEffect(() => {
-    if (area < 0) return;
+  /** A computer already told what the window is about when the pointer got there: a click goes to its service. */
+  const onPick = (next: number) => {
+    onArea(next);
+    setService(next);
+    if (root.current!.dataset.mode === "wide") root.current!.dispatchEvent(new CustomEvent("go", { detail: areas[next].id }));
+  };
+  /** Where there is no pointer to rest on the mark, a tap tells about it and the next one takes it back. */
+  const onMark = () => {
     const page = root.current!;
-    const walk = (event: Event) => (event as CustomEvent<number>).detail > 0.02 && onArea(-1);
+    if (away.current || (page.dataset.mode === "wide" && matchMedia("(hover: hover)").matches)) return;
+    onArea(-1);
+    setOnCode(!onCode);
+    if (!onCode) page.dispatchEvent(new Event("recount"));
+  };
+  // What was chosen belongs to the opening: it lets go once the cards start to move.
+  useEffect(() => {
+    const page = root.current!;
+    const walk = (event: Event) => {
+      away.current = (event as CustomEvent<number>).detail > 0.02;
+      if (!away.current) return;
+      if (area >= 0) onArea(-1);
+      if (onCode) setOnCode(false);
+    };
     page.addEventListener("walk", walk);
     return () => page.removeEventListener("walk", walk);
-  }, [area]);
+  }, [area, onCode]);
 
   return (
     <div className="biz" ref={root} data-opening="wait">
       <header className="bar">
-        <a href="#inicio" className="home" aria-label={`${name}, início`}>
+        <a
+          href="#inicio"
+          className="home"
+          aria-label={`${name}, início`}
+          // Only the wide opening has room for the sentence about the fractal.
+          onPointerEnter={(event) => event.pointerType === "mouse" && root.current!.dataset.mode === "wide" && setOnCode(true)}
+          onPointerLeave={(event) => event.pointerType === "mouse" && setOnCode(false)}
+          onClick={onMark}
+        >
           <Logo />
         </a>
         <nav aria-label="Seções">
@@ -223,23 +304,12 @@ export function Business() {
       <main className="track" style={{ "--stops": CARDS + 1 } as CSSProperties}>
         <div className="stage" data-stage="">
           <canvas className="field back" data-back="" aria-hidden="true" />
-          <Hero area={area} onArea={onArea} />
-          <FloatingWindows area={area} onArea={onArea} />
+          <Hero area={area} onArea={onArea} onCode={onCode} />
+          <FloatingWindows area={area} onArea={onArea} service={service} setOnCode={setOnCode} onPick={onPick} />
 
           <Card id="o-que-faco" title="O que eu faço">
             <Cut photo="ageu-light" />
-            <dl className="skills">
-              {areas.map(({ title, brief, tools }, i) => (
-                <div key={title}>
-                  <dt>{title}</dt>
-                  <dd className="frame" data-frame="" aria-hidden="true">
-                    <AreaArt area={i} />
-                  </dd>
-                  <dd>{brief}</dd>
-                  <dd className="tools">{tools}</dd>
-                </div>
-              ))}
-            </dl>
+            <Services open={service} onOpen={setService} />
           </Card>
 
           <Card id="sites" title="Exemplos de sites que já fiz">
@@ -289,6 +359,7 @@ export function Business() {
 
           <Card id="contato" title="Me conta o que você precisa" className="closing">
             <p className="promise">{closing}</p>
+            <p className="invite">{invite}</p>
             <a className="button solid" href={whatsapp} target="_blank" rel="noreferrer">
               Chamar no WhatsApp
             </a>
