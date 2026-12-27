@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arriving, leaving, pair, trip } from "@/business/crossing";
+import { arriving, fallen, leaving, pair, pour, trip } from "@/business/crossing";
 import type { Cell } from "@/business/digits";
 
 const cell = (x: number, y: number): Cell => ({ x, y, light: 0.5, alpha: 1, value: 1 });
@@ -33,5 +33,30 @@ describe("turning into numbers between two photos", () => {
     expect(pairs).toHaveLength(4);
     expect(pairs.map((p) => p.from.y)).toEqual([0.1, 0.1, 0.9, 0.9]);
     expect(new Set(pairs.map((p) => p.to.y)).size).toBe(4);
+  });
+});
+
+describe("between his photo and a drawing on a phone", () => {
+  const face = Array.from({ length: 400 }, (_, i) => cell((i % 20) / 20, Math.floor(i / 20) / 20));
+  const drawing = Array.from({ length: 24 }, (_, i) => cell((i % 8) / 8, Math.floor(i / 8) / 3));
+  const drops = pour(face, drawing);
+
+  it("keeps the drawing whole until its last number leaves, with nothing twice in a place", () => {
+    for (const mark of drawing) {
+      const here = drops.filter((drop) => drop.mark === mark);
+      expect(here.filter(({ first }) => first)).toHaveLength(1);
+      const last = here.find(({ first }) => first)!;
+      steps.forEach((far) => here.forEach((drop) => expect(fallen(last, far)).toBeGreaterThanOrEqual(fallen(drop, far))));
+    }
+  });
+
+  it("goes a row at a time, not as one block: his shoulders are there while his hair is still falling", () => {
+    const at = (y: number, far = 0.34) => fallen({ face: cell(0.5, y), chance: 0.5 }, far);
+    expect(at(1)).toBeLessThan(0.02);
+    expect(at(0)).toBeGreaterThan(0.6);
+  });
+
+  it("is his whole photo at one end and the whole drawing at the other", () => {
+    drops.forEach((drop) => expect([fallen(drop, 0.05), fallen(drop, 0.8)]).toEqual([0, 1]));
   });
 });

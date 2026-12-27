@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Scene, tallScene, wideScene } from "@/business/scene";
-import { TALL, WIDE } from "@/business/stage";
+import { lyingScene, type Scene, tallScene, wideScene } from "@/business/scene";
+import { LYING, TALL, WIDE } from "@/business/dress";
 import { isSign } from "@/business/signs";
 import { wirePoints } from "@/business/windows";
 
@@ -13,6 +13,10 @@ const SCREENS: [string, Scene][] = [
   ["an iPhone SE", tallScene(375, 548)],
   ["a small Android", tallScene(360, 616)],
   ["a tablet", tallScene(768, 954)],
+  ["an iPhone 15 on its side", lyingScene(852, 340, 59)],
+  ["an iPhone SE on its side", lyingScene(667, 320)],
+  ["a small Android on its side", lyingScene(740, 290)],
+  ["a low window", lyingScene(1300, 540)],
 ];
 const box = ({ window: pane, places }: Scene, i: number) => {
   const { x, y } = places[i];
@@ -106,17 +110,23 @@ describe("which page a window gets", () => {
     );
   it.each([
     [975, 925, "tall"], [1200, 1100, "tall"], [820, 1180, "tall"], [440, 793, "tall"], [700, 640, "tall"],
-    [1024, 768, "wide"], [1000, 760, "wide"], [1440, 800, "wide"], [844, 390, "plain"], [900, 520, "plain"],
+    [1024, 768, "wide"], [1000, 760, "wide"], [1440, 800, "wide"], [844, 390, "lying"], [900, 520, "lying"], [740, 290, "lying"], [1400, 500, "lying"], [500, 380, "plain"], [344, 882, "tall"],
+    // How search engines open a page: all of it at once.
+    [412, 12140, "plain"], [1024, 12140, "plain"],
   ])("%i x %i is %s", (width, height, page) => {
-    const [wide, tall] = [fits(WIDE, width, height), fits(TALL, width, height)];
-    expect(wide && tall).toBe(false);
-    expect(wide ? "wide" : tall ? "tall" : "plain").toBe(page);
+    const all = Object.entries({ wide: WIDE, tall: TALL, lying: LYING }).filter(([, query]) => fits(query, width, height));
+    expect(all.length).toBeLessThan(2);
+    expect(all[0]?.[0] ?? "plain").toBe(page);
   });
 });
 
 it("keeps the next card out of any window that stands up", () => {
   for (const [width, height] of [[320, 568], [440, 793], [975, 925], [1240, 1000]]) {
     const { left, u, card, pitch } = tallScene(width, height);
+    expect(left + (card.x + pitch) * u).toBeGreaterThanOrEqual(width);
+  }
+  for (const [width, height, notch] of [[852, 340, 59], [667, 320, 0], [1400, 540, 0]]) {
+    const { left, u, card, pitch } = lyingScene(width, height, notch);
     expect(left + (card.x + pitch) * u).toBeGreaterThanOrEqual(width);
   }
 });

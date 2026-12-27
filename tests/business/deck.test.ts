@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startDeck } from "@/business/deck";
 import { track } from "@/business/rail";
-import { type Scene, tallScene, wideScene } from "@/business/scene";
+import { lyingScene, type Scene, tallScene, wideScene } from "@/business/scene";
 
 const el = () => {
   const node = document.createElement("div");
@@ -18,6 +18,7 @@ let crossing: Record<string, () => void>;
 let sign: string | null;
 let him: number;
 let cards: HTMLElement[];
+let hero: HTMLElement;
 
 const start = (on: Scene) => {
   scene = on;
@@ -26,7 +27,7 @@ const start = (on: Scene) => {
   deck = startDeck({
     scene: () => scene,
     stage: el(),
-    hero: el(),
+    hero: (hero = el()),
     cards,
     photos: photos as never,
     crossing: new Proxy({}, { get: (_, name: string) => crossing[name] }) as never,
@@ -479,31 +480,72 @@ describe("on a phone", () => {
   });
 });
 
-describe("on the way back to the opening of a phone", () => {
+describe("between the opening of a phone and the cards", () => {
   beforeEach(() => {
     deck.stop();
     Object.assign(window, { innerWidth: 440, innerHeight: 793 });
     start(tallScene());
   });
 
-  it("he is back when his name is, from the next card or from the last", () => {
+  it("goes up ahead of the first card, so he is never over what it says", () => {
+    deck.goTo(0, true);
+    deck.goTo(1);
+    vi.advanceTimersByTime(500);
+    // The card is still on its way in, and most of his is done.
+    expect(places.at(-1)).toBeLessThan(0.5);
+    expect(him).toBeGreaterThan(0.6);
+    vi.advanceTimersByTime(350);
+    expect(places.at(-1)).toBeLessThan(0.85);
+    expect([him, sign]).toEqual([1, "code"]);
+  });
+
+  it("tells which card it is going to, so a phone turned on the way stays on it", () => {
+    deck.goTo(0, true);
+    deck.goTo(4);
+    vi.advanceTimersByTime(300);
+    expect(deck.rest).toBe(4);
+    scene = lyingScene(852, 340, 59);
+    window.dispatchEvent(new Event("resize"));
+    expect([deck.rest, places.at(-1)]).toEqual([4, 4]);
+  });
+
+  it("takes his time to come back, from the next card or from the last", () => {
     for (const card of [1, 5, 7]) {
       deck.goTo(card, true);
       deck.goTo(0);
       vi.advanceTimersByTime(1250);
       expect(places.at(-1)).toBe(0);
+      expect(him).toBeGreaterThan(0.2);
+      vi.advanceTimersByTime(1400);
       expect(photos.smile.style.opacity).toBe("1");
       expect(him).toBe(0);
     }
   });
 
-  it("no number passes in front of his name while it can be read", () => {
-    const quiet: number[] = [];
-    crossing.turn = ((...args: unknown[]) => quiet.push((args[6] as { loud: number }).loud)) as never;
+  it("comes down as one sheet only on the way back to the opening", () => {
+    let cloud: unknown[] = [];
+    crossing.turn = ((...args: unknown[]) => cloud.push(args[8])) as never;
+    const passage = (from: number, to: number) => {
+      deck.goTo(from, true);
+      cloud = [];
+      deck.goTo(to);
+      vi.advanceTimersByTime(2900);
+      return [...new Set(cloud)];
+    };
+    expect([passage(0, 1), passage(1, 0), passage(4, 5), passage(5, 4), passage(6, 7)]).toEqual([[false], [true], [false], [false], [false]]);
+  });
+
+  it("his numbers come down in front of his name, whole all the way", () => {
+    const shown: number[] = [];
+    crossing.turn = ((...args: unknown[]) => {
+      shown.push(args[6] as number);
+      expect(args[7]).toBe(true);
+    }) as never;
     deck.goTo(1, true);
     deck.goTo(0);
-    vi.advanceTimersByTime(1250);
-    expect(quiet.length).toBeGreaterThan(20);
-    expect(quiet.at(-1)).toBeLessThan(0.1);
+    vi.advanceTimersByTime(2600);
+    expect(shown.length).toBeGreaterThan(60);
+    expect(new Set(shown)).toEqual(new Set([1]));
+    expect(hero.style.opacity).toBe("1");
   });
 });

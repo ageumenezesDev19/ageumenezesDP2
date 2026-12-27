@@ -15,17 +15,18 @@ export function newCanvas(width: number, height: number) {
   return canvas;
 }
 
-export const density = () => Math.min(window.devicePixelRatio || 1, 2);
+/** A phone has three pixels to a point, and digits so small need them all. A large screen would pay too much for the third. */
+export const density = () => Math.min(window.devicePixelRatio || 1, window.innerWidth * window.innerHeight < 420_000 ? 3 : 2);
 
 /** The two digits drawn once per colour: stamping an image is far cheaper than text. */
-export type Stamps = { size: number; of: (value: number, color: string) => HTMLCanvasElement };
+export type Stamps = { size: number; of: (value: number, color: string, outline?: boolean) => HTMLCanvasElement };
 
 export function makeStamps(size: number, ratio: number): Stamps {
   const made = new Map<string, HTMLCanvasElement>();
   return {
     size,
-    of(value, color) {
-      const key = value + color;
+    of(value, color, outline = false) {
+      const key = value + color + outline;
       let stamp = made.get(key);
       if (!stamp) {
         stamp = newCanvas(size * ratio, size * ratio);
@@ -34,8 +35,11 @@ export function makeStamps(size: number, ratio: number): Stamps {
         c.font = `700 ${size * 0.92}px ${FONT}`;
         c.textAlign = "center";
         c.textBaseline = "middle";
-        c.fillStyle = color;
-        c.fillText(String(value), size / 2, size * 0.54);
+        c.fillStyle = c.strokeStyle = color;
+        c.lineWidth = size * 0.34;
+        c.lineJoin = "round";
+        if (outline) c.strokeText(String(value), size / 2, size * 0.54);
+        else c.fillText(String(value), size / 2, size * 0.54);
         made.set(key, stamp);
       }
       return stamp;
@@ -48,6 +52,8 @@ export type Cell = { x: number; y: number; light: number; alpha: number; value: 
 
 /** Reads a picture as a grid of digits, stretching its contrast so the face stays readable. */
 export function readPicture(img: HTMLImageElement, rows: number, floor = 0, him?: HTMLImageElement): Cell[] {
+  // A photo that never came: the page goes on without its digits.
+  if (!img.naturalWidth) return [];
   const cols = Math.round((rows * img.naturalWidth) / img.naturalHeight / 0.66);
   const c = newCanvas(cols, rows).getContext("2d", { willReadFrequently: true })!;
   c.imageSmoothingQuality = "high";

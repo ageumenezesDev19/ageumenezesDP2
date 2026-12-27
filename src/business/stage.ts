@@ -3,16 +3,13 @@ import { scrollToY } from "@/lib/scroll";
 import { Crossing } from "./crossing";
 import { startDeck } from "./deck";
 import { type Cell, clamp, lerp, newCanvas, paintPortrait, readPicture } from "./digits";
+import { dress, PHONE, phoneScene, WIDE } from "./dress";
 import { Field, type Layout } from "./field";
-import { type Face, type Scene, tallScene, wideScene } from "./scene";
+import { type Face, type Scene, wideScene } from "./scene";
 import { SignBoard } from "./sign-board";
 import { isSign, marksOf } from "./signs";
 import { Windows } from "./windows";
 
-/** Room for the composed stage and no request for less motion. Otherwise, a plain page. */
-export const WIDE = "(min-width: 960px) and (min-height: 560px) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference)";
-/** The same stage standing up, for any window about as tall as it is wide. Without it, or with less motion asked for, a page that scrolls. */
-export const TALL = "(max-aspect-ratio: 1249/1000) and (min-height: 500px) and (prefers-reduced-motion: no-preference)";
 const HEADER = 72;
 /** triangulo.ts, after the six areas. */
 const CODE = 6;
@@ -21,28 +18,35 @@ const FACES = ["smile", "light", "mono"] as const;
 const loaded = (img: HTMLImageElement) =>
   img.decode ? img.decode().catch(() => undefined) : new Promise((done) => (img.onload = done));
 
+/** `at` is the card in sight, if it is known. */
+type Stage = { at: () => string | undefined; stop: () => void };
+
 /** Everything on the page that moves. Markup and text live in the components. */
 export function startStage(root: HTMLElement) {
-  const [wide, tall] = [WIDE, TALL].map((query) => window.matchMedia(query));
-  let stop = () => {};
+  const [wide, phone] = [WIDE, PHONE].map((query) => window.matchMedia(query));
+  let stage: Stage | null = null;
   const restart = () => {
-    stop();
-    stop = wide.matches ? startStaged(root, wideScene) : tall.matches ? startStaged(root, tallScene) : startCompact(root);
+    // Another shape of window is still the same visit: it goes on from the same card.
+    const at = stage?.at();
+    stage?.stop();
+    if (wide.matches) stage = startStaged(root, wideScene, at);
+    else if (phone.matches) stage = startStaged(root, () => phoneScene(root), at);
+    else stage = startCompact(root, at);
   };
   restart();
   wide.addEventListener("change", restart);
-  tall.addEventListener("change", restart);
+  phone.addEventListener("change", restart);
   return () => {
     wide.removeEventListener("change", restart);
-    tall.removeEventListener("change", restart);
-    stop();
+    phone.removeEventListener("change", restart);
+    stage?.stop();
   };
 }
 
 const find = <T extends HTMLElement>(root: HTMLElement, name: string) => root.querySelector<T>(`[data-${name}]`)!;
 
 /** Links and shared addresses: #projetos opens a card, #casa-avenca opens a project. */
-function listenToAddresses(root: HTMLElement, open: (id: string, instant: boolean) => boolean) {
+function listenToAddresses(root: HTMLElement, open: (id: string, instant: boolean) => boolean, at?: string) {
   const follow = (instant: boolean) => {
     const id = decodeURIComponent(window.location.hash.slice(1));
     if (id) open(id, instant);
@@ -56,11 +60,15 @@ function listenToAddresses(root: HTMLElement, open: (id: string, instant: boolea
     history.replaceState(null, "", id === "inicio" ? window.location.pathname : `#${id}`);
   };
   const change = () => follow(true);
+  const go = (event: Event) => open((event as CustomEvent<string>).detail, false);
   root.addEventListener("click", click);
+  root.addEventListener("go", go);
   window.addEventListener("hashchange", change);
-  follow(true);
+  if (at) open(at, true);
+  else follow(true);
   return () => {
     root.removeEventListener("click", click);
+    root.removeEventListener("go", go);
     window.removeEventListener("hashchange", change);
   };
 }
@@ -85,29 +93,8 @@ function startOpening(root: HTMLElement, field: Field, photo: HTMLImageElement, 
   };
 }
 
-/** What the styles need to know about the scene. */
-function dress(root: HTMLElement, { u, left, top, card, portrait, poses, window: pane, docked }: Scene) {
-  const sizes = {
-    "--u": `${u}px`,
-    "--edge": `${left}px`,
-    "--rise": `${top}px`,
-    "--card-y": card.y,
-    "--card-h": card.height,
-    "--him-w": portrait.width,
-    "--him-h": portrait.height,
-    "--pane-w": pane.width,
-    "--pane-h": pane.height,
-    "--docked": docked,
-    "--about": poses[5].y - card.y - 2,
-    "--last": poses[7].size * portrait.height,
-  };
-  for (const [name, value] of Object.entries(sizes)) root.style.setProperty(name, String(value));
-}
-
-function startStaged(root: HTMLElement, sceneOf: () => Scene) {
+function startStaged(root: HTMLElement, sceneOf: () => Scene, at?: string): Stage {
   let scene = sceneOf();
-  root.dataset.mode = scene.tall ? "tall" : "wide";
-  root.dataset.staged = "";
   dress(root, scene);
   const hero = find(root, "hero");
   const cards = [...root.querySelectorAll<HTMLElement>("[data-card]")];
@@ -164,15 +151,14 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene) {
     };
     field.setLayout(result);
     const card = cards[0];
-    const frames = [...card.querySelectorAll<HTMLElement>("[data-frame]")];
     windows.setSlots(
-      frames.map((frame) => {
+      [...card.querySelectorAll<HTMLElement>("[data-frame]")].map((frame) => {
         let [x, y] = [frame.offsetWidth / 2, frame.offsetHeight / 2];
         for (let el: HTMLElement | null = frame; el && el !== card; el = el.offsetParent as HTMLElement | null) {
           x += el.offsetLeft;
           y += el.offsetTop;
         }
-        return { x: scene.card.x + x / u, y: scene.card.y + y / u };
+        return { x: scene.card.x + x / u, y: scene.card.y + y / u, size: frame.offsetWidth / u / scene.window.width };
       }),
     );
   };
@@ -289,6 +275,7 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene) {
     field.recount();
     recounting = window.setInterval(() => field.recount(), 3400);
   };
+  const recount = () => field.recount();
   const stopPointer = trackPointer();
   if (!parallaxAvailable()) swing.x = swing.y = 0;
 
@@ -307,6 +294,16 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene) {
     stamp();
     deck.draw();
   };
+  // A phone being turned may only say what it takes from the sides after its new size.
+  let turned = 0;
+  const resized = () => {
+    redo();
+    window.clearTimeout(turned);
+    turned = window.setTimeout(() => {
+      const now = sceneOf();
+      if (now.u !== scene.u || now.left !== scene.left) redo();
+    }, 250);
+  };
   layout();
   const endOpening = startOpening(root, field, smile, rows, () => place < 0.02 && window.scrollY < 4);
   const addresses = listenToAddresses(root, (id, instant) => {
@@ -315,16 +312,17 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene) {
     root.dispatchEvent(new CustomEvent("project", { detail: id }));
     deck.goTo(stop, instant);
     return true;
-  });
+  }, at);
   root.addEventListener("restamp", redo);
   root.addEventListener("area", select);
+  root.addEventListener("recount", recount);
   root.addEventListener("pointermove", point);
   code.addEventListener("pointerenter", showCode);
   code.addEventListener("pointerleave", showCode);
   document.documentElement.addEventListener("pointerleave", away);
-  window.addEventListener("resize", redo);
+  window.addEventListener("resize", resized);
 
-  return () => {
+  const stop = () => {
     window.clearTimeout(ready);
     stopPointer();
     endOpening();
@@ -335,18 +333,22 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene) {
     root.querySelectorAll("[data-window]").forEach((el) => el.removeAttribute("style"));
     root.removeEventListener("restamp", redo);
     root.removeEventListener("area", select);
+    root.removeEventListener("recount", recount);
     root.removeEventListener("pointermove", point);
     window.clearInterval(recounting);
     code.removeEventListener("pointerenter", showCode);
     code.removeEventListener("pointerleave", showCode);
     document.documentElement.removeEventListener("pointerleave", away);
-    window.removeEventListener("resize", redo);
+    window.removeEventListener("resize", resized);
+    window.clearTimeout(turned);
     for (const el of [root, back, front, ring, lensDigits]) el.removeAttribute("style");
     delete root.dataset.staged;
+    delete root.dataset.lying;
   };
+  return { stop, at: () => cards[deck.rest - 1]?.id ?? "inicio" };
 }
 
-function startCompact(root: HTMLElement) {
+function startCompact(root: HTMLElement, at?: string): Stage {
   root.dataset.mode = "compact";
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hero = find(root, "hero");
@@ -403,7 +405,7 @@ function startCompact(root: HTMLElement) {
 
   const addresses = listenToAddresses(root, (id, instant) => {
     const project = root.querySelector<HTMLElement>(`[data-project="${id}"]`);
-    const target = project?.closest<HTMLElement>("[data-card]") ?? document.getElementById(id);
+    const target = project?.closest<HTMLElement>(".service, [data-card]") ?? document.getElementById(id);
     if (!target) return false;
     root.dispatchEvent(new CustomEvent("project", { detail: id }));
     // Where it belongs, not where it is seen: a card still on its way in is drawn lower and smaller.
@@ -412,7 +414,7 @@ function startCompact(root: HTMLElement) {
     if (id === "inicio") y = 0;
     scrollToY(y, { duration: instant || calm ? 0 : 700, silent: true });
     return true;
-  });
+  }, at);
 
   let width = window.innerWidth;
   const resize = () => {
@@ -424,7 +426,7 @@ function startCompact(root: HTMLElement) {
   root.addEventListener("restamp", layout);
   window.addEventListener("resize", resize);
 
-  return () => {
+  const stop = () => {
     endOpening();
     addresses();
     inView.disconnect();
@@ -434,5 +436,6 @@ function startCompact(root: HTMLElement) {
     window.removeEventListener("resize", resize);
     for (const el of [back, front, slot]) el.removeAttribute("style");
   };
+  return { stop, at: () => undefined };
 }
 

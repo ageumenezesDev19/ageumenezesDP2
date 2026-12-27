@@ -8,10 +8,11 @@ const EYE = 90;
 const RUN = 0.9;
 /** Closer to the opening than this, the line that makes his photo is through. */
 const WHOLE = 0.02;
-/** Seconds into the opening when the windows come out, one after the other, and then connect. */
-const ARRIVAL = { start: 2.75, step: 0.08, span: 0.8, wired: 3.7 };
+/** Seconds into the opening when the windows come out, one after the other, connect and get to work. */
+const ARRIVAL = { start: 2.75, step: 0.08, span: 0.8, wired: 3.7, working: 5.2 };
 
 export type Point = { x: number; y: number };
+export type Slot = Point & { size: number };
 type Now = { x: number; y: number; size: number; turn: number };
 
 /** The corners of a wire, from behind him to the port of its window. */
@@ -43,7 +44,7 @@ export class Windows {
   private now: Now[];
   private near: number[];
   private dim: number[];
-  private slots: Point[] = [];
+  private slots: Slot[] = [];
   private since = 0;
   private lit = -1;
   /** Without him there is nothing to hang from. Once he is back, the wires come out of him again. */
@@ -67,13 +68,13 @@ export class Windows {
     this.light = net.querySelector("[data-light]")!;
   }
 
-  /** Centres of the empty frames in the card, in board units. */
-  setSlots(slots: Point[]) {
+  /** Centres of the empty frames in the card, and how large a window is in each, in board units. */
+  setSlots(slots: Slot[]) {
     this.slots = slots;
   }
 
   draw(place: number, clock: number, leave: Point, swing: Point, docks = true, him = place) {
-    const { u, left, top, places, home, window: pane, docked, header, tall } = this.scene();
+    const { u, left, top, places, home, window: pane, header, tall } = this.scene();
     // With no card to dock in, they go back behind him the way they came.
     const time = docks ? clock : Math.min(clock, ARRIVAL.start + 1.3 * (1 - clamp(place / 0.32)));
     this.els.forEach((el, i) => {
@@ -102,7 +103,7 @@ export class Windows {
       if (slot) {
         now.x = lerp(now.x, slot.x, fly) + leave.x;
         now.y = lerp(now.y, slot.y, fly) + leave.y;
-        now.size = lerp(now.size, docked, fly);
+        now.size = lerp(now.size, slot.size, fly);
         now.turn *= 1 - fly;
         // Same edge as the text of the card it is docked in.
         if (leave.y < 0) shown *= clamp((now.y - pane.height * 0.4 + top / u - header) / 4);
@@ -113,6 +114,9 @@ export class Windows {
       el.style.opacity = String(shown);
       el.style.setProperty("--dim", this.dim[i].toFixed(3));
       el.style.visibility = shown < 0.01 ? "hidden" : "visible";
+      // In its place, and with the card in sight: a card that left takes the work with it.
+      el.toggleAttribute("data-docked", !!slot && fly > 0.6 && shown > 0.01 && Math.abs(leave.x) < 60);
+      el.toggleAttribute("data-home", place < WHOLE && time > ARRIVAL.working);
       el.style.zIndex = near > 0.3 ? "59" : String(45 + (i % 2));
       el.style.pointerEvents = place < 0.15 && time > ARRIVAL.start + 0.5 ? "" : "none";
     });

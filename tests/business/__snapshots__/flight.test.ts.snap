@@ -1,0 +1,139 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`flies the windows into the card the way it always has, on a laptop 1`] = `
+{
+  "0": [
+    "translate3d(1138.540px, 103.556px, 0) perspective(1109.531px) rotateY(-16.800deg) rotateX(6.400deg) scale(1) 1.00",
+    "translate3d(1138.540px, 268.753px, 0) perspective(1109.531px) rotateY(-16.800deg) rotateX(6.400deg) scale(1) 1.00",
+    "translate3d(1138.540px, 433.950px, 0) perspective(1109.531px) rotateY(-16.800deg) rotateX(6.400deg) scale(1) 1.00",
+    "translate3d(1138.540px, 599.147px, 0) perspective(1109.531px) rotateY(-16.800deg) rotateX(6.400deg) scale(1) 1.00",
+    "translate3d(599.801px, 325.462px, 0) perspective(1109.531px) rotateY(16.800deg) rotateX(6.400deg) scale(1) 1.00",
+    "translate3d(599.801px, 522.712px, 0) perspective(1109.531px) rotateY(16.800deg) rotateX(6.400deg) scale(1) 1.00",
+  ],
+  "0.15": [
+    "translate3d(1104.206px, 108.015px, 0) perspective(1109.531px) rotateY(-16.192deg) rotateX(6.169deg) scale(0.996) 1.00",
+    "translate3d(1126.645px, 268.070px, 0) perspective(1109.531px) rotateY(-16.526deg) rotateX(6.296deg) scale(0.998) 1.00",
+    "translate3d(1135.739px, 432.814px, 0) perspective(1109.531px) rotateY(-16.708deg) rotateX(6.365deg) scale(0.999) 1.00",
+    "translate3d(1137.613px, 598.993px, 0) perspective(1109.531px) rotateY(-16.784deg) rotateX(6.394deg) scale(1.000) 1.00",
+    "translate3d(599.799px, 325.464px, 0) perspective(1109.531px) rotateY(16.800deg) rotateX(6.400deg) scale(1.000) 1.00",
+    "translate3d(599.801px, 522.712px, 0) perspective(1109.531px) rotateY(16.800deg) rotateX(6.400deg) scale(1) 1.00",
+  ],
+  "0.3": [
+    "translate3d(863.868px, 139.228px, 0) perspective(1109.531px) rotateY(-11.939deg) rotateX(4.548deg) scale(0.968) 1.00",
+    "translate3d(992.988px, 260.394px, 0) perspective(1109.531px) rotateY(-13.450deg) rotateX(5.124deg) scale(0.978) 1.00",
+    "translate3d(1071.991px, 406.944px, 0) perspective(1109.531px) rotateY(-14.609deg) rotateX(5.566deg) scale(0.986) 1.00",
+    "translate3d(1063.108px, 586.608px, 0) perspective(1109.531px) rotateY(-15.465deg) rotateX(5.891deg) scale(0.991) 1.00",
+    "translate3d(591.413px, 330.549px, 0) perspective(1109.531px) rotateY(16.063deg) rotateX(6.119deg) scale(0.995) 1.00",
+    "translate3d(600.394px, 521.009px, 0) perspective(1109.531px) rotateY(16.448deg) rotateX(6.266deg) scale(0.998) 1.00",
+  ],
+  "0.5": [
+    "translate3d(297.597px, 212.770px, 0) perspective(1109.531px) rotateY(-1.917deg) rotateX(0.730deg) scale(0.902) 1.00",
+    "translate3d(538.403px, 234.286px, 0) perspective(1109.531px) rotateY(-2.985deg) rotateX(1.137deg) scale(0.909) 1.00",
+    "translate3d(761.555px, 280.971px, 0) perspective(1109.531px) rotateY(-4.391deg) rotateX(1.673deg) scale(0.918) 1.00",
+    "translate3d(538.495px, 499.399px, 0) perspective(1109.531px) rotateY(-6.180deg) rotateX(2.354deg) scale(0.930) 1.00",
+    "translate3d(504.258px, 383.405px, 0) perspective(1109.531px) rotateY(8.400deg) rotateX(3.200deg) scale(0.945) 1.00",
+    "translate3d(610.232px, 492.779px, 0) perspective(1109.531px) rotateY(10.620deg) rotateX(4.046deg) scale(0.959) 1.00",
+  ],
+  "0.7": [
+    "translate3d(189.356px, 226.827px, 0) perspective(1109.531px) rotateY(-0.001deg) rotateX(0.001deg) scale(0.889) 1.00",
+    "translate3d(410.016px, 226.912px, 0) perspective(1109.531px) rotateY(-0.030deg) rotateX(0.011deg) scale(0.889) 1.00",
+    "translate3d(632.143px, 228.456px, 0) perspective(1109.531px) rotateY(-0.131deg) rotateX(0.050deg) scale(0.890) 1.00",
+    "translate3d(209.143px, 444.650px, 0) perspective(1109.531px) rotateY(-0.352deg) rotateX(0.134deg) scale(0.891) 1.00",
+    "translate3d(417.103px, 436.260px, 0) perspective(1109.531px) rotateY(0.737deg) rotateX(0.281deg) scale(0.894) 1.00",
+    "translate3d(625.902px, 447.812px, 0) perspective(1109.531px) rotateY(1.335deg) rotateX(0.509deg) scale(0.898) 1.00",
+  ],
+  "0.85": [
+    "translate3d(189.274px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(408.715px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(628.155px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(189.274px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(408.717px, 441.346px, 0) perspective(1109.531px) rotateY(0.000deg) rotateX(0.000deg) scale(0.889) 1.00",
+    "translate3d(628.128px, 441.426px, 0) perspective(1109.531px) rotateY(0.016deg) rotateX(0.006deg) scale(0.889) 1.00",
+  ],
+  "0.95": [
+    "translate3d(189.274px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(408.715px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(628.155px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(189.274px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(408.715px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(628.155px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+  ],
+  "1": [
+    "translate3d(189.274px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(408.715px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(628.155px, 226.837px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(189.274px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(408.715px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+    "translate3d(628.155px, 441.347px, 0) perspective(1109.531px) rotateY(0deg) rotateX(0deg) scale(0.889) 1.00",
+  ],
+}
+`;
+
+exports[`flies the windows into the card the way it always has, on a phone 1`] = `
+{
+  "0": [
+    "translate3d(19.500px, 182.712px, 0) perspective(351px) rotateY(9.450deg) rotateX(3.600deg) scale(1) 1.00",
+    "translate3d(265.200px, 182.712px, 0) perspective(351px) rotateY(-9.450deg) rotateX(3.600deg) scale(1) 1.00",
+    "translate3d(19.500px, 284.113px, 0) perspective(351px) rotateY(9.450deg) rotateX(3.600deg) scale(1) 1.00",
+    "translate3d(265.200px, 284.113px, 0) perspective(351px) rotateY(-9.450deg) rotateX(3.600deg) scale(1) 1.00",
+    "translate3d(19.500px, 385.512px, 0) perspective(351px) rotateY(9.450deg) rotateX(3.600deg) scale(1) 1.00",
+    "translate3d(265.200px, 385.512px, 0) perspective(351px) rotateY(-9.450deg) rotateX(3.600deg) scale(1) 1.00",
+  ],
+  "0.15": [
+    "translate3d(18.950px, 178.149px, 0) perspective(351px) rotateY(9.108deg) rotateX(3.470deg) scale(1.016) 1.00",
+    "translate3d(262.079px, 180.656px, 0) perspective(351px) rotateY(-9.296deg) rotateX(3.541deg) scale(1.007) 1.00",
+    "translate3d(19.417px, 283.236px, 0) perspective(351px) rotateY(9.398deg) rotateX(3.580deg) scale(1.002) 1.00",
+    "translate3d(265.013px, 283.957px, 0) perspective(351px) rotateY(-9.441deg) rotateX(3.596deg) scale(1.000) 1.00",
+    "translate3d(19.500px, 385.510px, 0) perspective(351px) rotateY(9.450deg) rotateX(3.600deg) scale(1.000) 1.00",
+    "translate3d(265.200px, 385.512px, 0) perspective(351px) rotateY(-9.450deg) rotateX(3.600deg) scale(1) 1.00",
+  ],
+  "0.3": [
+    "translate3d(15.099px, 146.207px, 0) perspective(351px) rotateY(6.716deg) rotateX(2.558deg) scale(1.125) 1.00",
+    "translate3d(227.010px, 157.551px, 0) perspective(351px) rotateY(-7.565deg) rotateX(2.882deg) scale(1.086) 1.00",
+    "translate3d(17.517px, 263.289px, 0) perspective(351px) rotateY(8.218deg) rotateX(3.131deg) scale(1.056) 1.00",
+    "translate3d(249.984px, 271.422px, 0) perspective(351px) rotateY(-8.699deg) rotateX(3.314deg) scale(1.034) 1.00",
+    "translate3d(18.832px, 377.030px, 0) perspective(351px) rotateY(9.035deg) rotateX(3.442deg) scale(1.019) 1.00",
+    "translate3d(261.192px, 381.468px, 0) perspective(351px) rotateY(-9.252deg) rotateX(3.525deg) scale(1.009) 1.00",
+  ],
+  "0.5": [
+    "translate3d(6.026px, 70.947px, 0) perspective(351px) rotateY(1.078deg) rotateX(0.411deg) scale(1.384) 1.00",
+    "translate3d(107.737px, 78.969px, 0) perspective(351px) rotateY(-1.679deg) rotateX(0.640deg) scale(1.356) 1.00",
+    "translate3d(8.265px, 166.152px, 0) perspective(351px) rotateY(2.470deg) rotateX(0.941deg) scale(1.320) 1.00",
+    "translate3d(144.156px, 183.162px, 0) perspective(351px) rotateY(-3.477deg) rotateX(1.324deg) scale(1.274) 1.00",
+    "translate3d(11.895px, 288.891px, 0) perspective(351px) rotateY(4.725deg) rotateX(1.800deg) scale(1.217) 1.00",
+    "translate3d(194.754px, 314.421px, 0) perspective(351px) rotateY(-5.973deg) rotateX(2.276deg) scale(1.159) 1.00",
+  ],
+  "0.7": [
+    "translate3d(4.291px, 56.561px, 0) perspective(351px) rotateY(0.001deg) rotateX(0.000deg) scale(1.433) 1.00",
+    "translate3d(74.051px, 56.775px, 0) perspective(351px) rotateY(-0.017deg) rotateX(0.006deg) scale(1.432) 1.00",
+    "translate3d(4.409px, 125.658px, 0) perspective(351px) rotateY(0.074deg) rotateX(0.028deg) scale(1.430) 1.00",
+    "translate3d(77.718px, 127.753px, 0) perspective(351px) rotateY(-0.198deg) rotateX(0.075deg) scale(1.424) 1.00",
+    "translate3d(4.958px, 200.753px, 0) perspective(351px) rotateY(0.415deg) rotateX(0.158deg) scale(1.414) 1.00",
+    "translate3d(88.926px, 207.626px, 0) perspective(351px) rotateY(-0.751deg) rotateX(0.286deg) scale(1.399) 1.00",
+  ],
+  "0.85": [
+    "translate3d(4.290px, 56.550px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 56.550px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(4.290px, 124.410px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 124.410px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(4.290px, 192.272px, 0) perspective(351px) rotateY(0.000deg) rotateX(0.000deg) scale(1.433) 1.00",
+    "translate3d(73.897px, 192.459px, 0) perspective(351px) rotateY(-0.009deg) rotateX(0.004deg) scale(1.433) 1.00",
+  ],
+  "0.95": [
+    "translate3d(4.290px, 56.550px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 56.550px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(4.290px, 124.410px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 124.410px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(4.290px, 192.270px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 192.270px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+  ],
+  "1": [
+    "translate3d(4.290px, 56.550px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 56.550px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(4.290px, 124.410px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 124.410px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(4.290px, 192.270px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+    "translate3d(73.710px, 192.270px, 0) perspective(351px) rotateY(0deg) rotateX(0deg) scale(1.433) 1.00",
+  ],
+}
+`;

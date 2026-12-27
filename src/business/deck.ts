@@ -14,8 +14,8 @@ const TURN = { across: 1.3, sideways: 1.1 };
 const CHANGE = 2.4;
 /** One drawing becomes the next in the time the card takes, and a little more. */
 const REDRAW = 1.5;
-/** Going back to the opening he keeps up with it: his name and the windows count on him. */
-const HOME = 0.45;
+/** Leaving the opening he goes up ahead of the first card, so he is never over what it says. Coming back he takes his time. */
+const AHEAD = 0.8;
 /** With the cards already past him: a drawing is done in less than this, and a photo of him hides. */
 const HURRY = 0.25;
 const HIDE = 0.14;
@@ -96,7 +96,8 @@ export function startDeck({ scene, stage, hero, cards, photos, crossing, cells, 
     const end = [face.from, face.to].find((stop) => stop === now.from || stop === now.to);
     const { poses } = scene();
     const drawings = isSign(poses[face.from].face) && isSign(poses[face.to].face);
-    const goal = same ? now.f : end === undefined ? (place >= face.to ? 1 : 0) : end === face.to ? 1 : 0;
+    const off = same && now.from === 0 && now.to === (aim ?? glide?.to);
+    const goal = off ? 1 : same ? now.f : end === undefined ? (place >= face.to ? 1 : 0) : end === face.to ? 1 : 0;
     const late = rush && (!same || rest > now.to || rest < now.from);
     if (late && !drawings) {
       veil = Math.min(1, veil + seconds / HIDE);
@@ -110,7 +111,7 @@ export function startDeck({ scene, stage, hero, cards, photos, crossing, cells, 
     }
     const waiting = !same && now.f > 0 && now.f < 1;
     const own = (drawings ? REDRAW : CHANGE) / (waiting ? 2.5 : 1);
-    const pace = late ? HURRY : same && now.from === 0 && goal < face.f ? Math.min(own, HOME) : own;
+    const pace = late ? HURRY : same && now.from === 0 && goal > face.f ? AHEAD : own;
     const left = goal - face.f;
     face.f = Math.abs(left) <= seconds / pace ? goal : face.f + (Math.sign(left) * seconds) / pace;
     if (!same && face.f === goal) face = end === undefined ? now : { ...now, f: end === now.to ? 1 : 0 };
@@ -252,6 +253,9 @@ export function startDeck({ scene, stage, hero, cards, photos, crossing, cells, 
     else crossing.clear();
   };
 
+  /** On the way back to the opening. */
+  let homeward = false;
+
   /**
    * On a phone the photo turns into numbers and the numbers into the next photo, right where
    * he is. They only travel when his next place is another one, and then straight to it.
@@ -260,6 +264,8 @@ export function startDeck({ scene, stage, hero, cards, photos, crossing, cells, 
   const drawInNumbers = (from: number, to: number, f: number, a: Pose, b: Pose, melt: Melt, ends: Ends) => {
     const { poses } = scene();
     const { undone, made } = melt;
+    // Set where a passage starts: turning around in the middle of it must not make the numbers jump.
+    if (f <= 0 || f >= 1) homeward = f >= 1;
     const second = f > 0.5;
     const stop = second ? to : from;
     const at = second ? b : a;
@@ -279,8 +285,8 @@ export function startDeck({ scene, stage, hero, cards, photos, crossing, cells, 
       return;
     }
     const pictures = [poses[from].face, poses[to].face] as const;
-    // Always over the cards: his change is what there is to see between two of them.
-    crossing.turn(pictures.join(), [cells(pictures[0]), cells(pictures[1])], a, b, { f, ...melt }, ends, { ...scene().name, loud: clamp((passage().from + passage().f) * FADE), shown: 1 - veil });
+    // Always over the cards, and over his name too: his change is what there is to see between two of them.
+    crossing.turn(pictures.join(), [cells(pictures[0]), cells(pictures[1])], a, b, { f, ...melt }, ends, 1 - veil, from === 0, from === 0 && homeward);
   };
 
   /** The card it is playing towards; null while it follows the scrollbar or a finger. */
@@ -550,6 +556,10 @@ export function startDeck({ scene, stage, hero, cards, photos, crossing, cells, 
   return {
     goTo,
     draw,
+    /** The stop it is at, or on its way to. */
+    get rest() {
+      return rest;
+    },
     stop() {
       cancelAnimationFrame(frame);
       window.clearTimeout(quiet);

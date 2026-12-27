@@ -17,6 +17,8 @@ export type Place = { x: number; y: number; depth: number; port: "left" | "right
 /** Everything is placed in units of a board 100 wide, whatever the window. */
 export type Scene = {
   tall: boolean;
+  /** That phone on its side: text on the left, him on the right. */
+  lying?: boolean;
   /** Pixels in a unit, and where the board starts in the window. */
   u: number;
   left: number;
@@ -34,8 +36,6 @@ export type Scene = {
   /** How many waiting cards show an edge. */
   edges: number;
   window: { width: number; height: number };
-  /** Size of a window once it lands on its frame in the first card. */
-  docked: number;
   places: Place[];
   /** Where the windows come from: behind his head. */
   home: { x: number; y: number };
@@ -49,8 +49,6 @@ export type Scene = {
   pitch: number;
   /** Height of the drawings that stand over the cards. */
   sign: number;
-  /** From the top to the bottom of his name, in pixels, where he crosses it. */
-  name: { top: number; bottom: number };
 };
 
 const share = (v: number) => Math.min(1, Math.max(0, v));
@@ -90,7 +88,6 @@ export function wideScene(width = window.innerWidth, height = window.innerHeight
     dock: (d) => ({ x: -d * 1.1, y: d * 1.1, size: 1 - d * 0.012 }),
     edges: 4,
     window: { width: 15.3, height: 11.2 },
-    docked: 0.889,
     // One column on each side of him, so every wire has a clear way across.
     places: [
       { x: right, y: 14 + drop, depth: 0.7, port: "left", route: { rise: him + 6.6, from: 20.6 + drop } },
@@ -108,7 +105,6 @@ export function wideScene(width = window.innerWidth, height = window.innerHeight
     rows: 68,
     sign: 6.6,
     pitch: PITCH,
-    name: { top: 0, bottom: 0 },
   };
 }
 
@@ -131,15 +127,12 @@ export function tallScene(width = window.innerWidth, height = window.innerHeight
   const hair = foot - portrait.height * 0.97;
   const card = { x: 4, y: header + 2.4, width: 92, height: board - header - 11.4 };
   const middle = card.y + card.height / 2;
-  // Three rows of windows, each with two lines of text under it, fill the first card.
-  const lines = Math.max(13, 2.1 * u) * 1.32 * 2 + 16;
-  const docked = Math.min(1.44, (card.height * u - 88 - 3 * lines) / 3 / (pane.height * u));
   // His portrait keeps its size and the words about him scroll under it. With room for all of them, both go lower.
   const spare = card.height - 368 / u;
   const lower = Math.max(0, card.height - 640 / u - 66) / 2;
   const [about, last] = [
     Math.min(66, Math.max(30, spare)),
-    Math.min(66, Math.max(34, card.height - 300 / u)),
+    Math.min(66, Math.max(34, card.height - 382 / u)),
   ].map((tall) => tall / portrait.height);
   // Always the same seat, half-way between the logo and the menu: only the drawing changes.
   // A little under the middle of the header, so it is not glued to the top of the window.
@@ -170,14 +163,14 @@ export function tallScene(width = window.innerWidth, height = window.innerHeight
       // He shows up three times, large, and each time in another picture.
       { x: 74, y: card.y + lower + about * portrait.height + 2, size: about, face: "light" },
       over("steps"),
-      { x: 66, y: card.y + card.height - 0.2, size: last, face: "mono" },
+      // The smaller he is, the closer to the edge: his head stays clear of the address.
+      { x: Math.min(78, 91 - last * portrait.width * 0.5), y: card.y + card.height - 0.2, size: last, face: "mono" },
     ],
     behind: { x: 0, y: foot - portrait.height * 0.22 - middle, size: (portrait.height * 0.1) / card.height },
     fan: (d) => ({ x: 5 - d * 5, y: foot - portrait.height * 0.45 - middle + d * 2.4, size: 0.3 - d * 0.01 }),
     dock: (d) => ({ x: -d * 1.2, y: d * 2.1, size: 1 - d * 0.014 }),
     edges: 0,
     window: pane,
-    docked,
     places: [side(18.5, 0, "right"), side(81.5, 0, "left"), side(18.5, 1, "right"), side(81.5, 1, "left"), side(18.5, 2, "right"), side(81.5, 2, "left")],
     home: { x: 50, y: foot - portrait.height * 0.6 },
     triangle: { top: from + 4, height: to - from - 4, across: ((to - from) / 32) * 1.2 },
@@ -185,6 +178,67 @@ export function tallScene(width = window.innerWidth, height = window.innerHeight
     rows: 48,
     sign,
     pitch: Math.max(PITCH, width / u / 2 + 48),
-    name: { top: header * u, bottom: from * u },
+  };
+}
+
+/** A phone on its side: his name on the left, him and the network on the right. `notch` is what the phone takes from each side. */
+export function lyingScene(width = window.innerWidth, height = window.innerHeight, notch = 0): Scene {
+  const u = (width - 2 * Math.max(notch, 20)) / 92;
+  const board = height / u;
+  const header = 50 / u;
+  const room = board - header - 22 / u;
+  const portrait = { height: Math.min(36, room * 0.98), width: 0 };
+  portrait.width = portrait.height * 0.75;
+  const him = 71;
+  const pane = { width: 13, height: Math.min(9.2, room / 3 - 1) };
+  // No wire leaves from where his photo fades out.
+  const step = Math.min(portrait.height * 0.33, (room - pane.height - 0.6) / 2);
+  const middle = header + room / 2;
+  const foot = middle + portrait.height / 2;
+  const hair = foot - portrait.height * 0.97;
+  const card = { x: 4, y: header, width: 92, height: room };
+  const beside = Math.min(40, card.height * 0.97) / portrait.height;
+  const half = (beside * portrait.width) / 2;
+  const sign = 34 / u;
+  const over = (face: Sign): Pose => ({ x: 50, y: (header + sign) / 2 + 1 / u, size: 0, face });
+  const side = (x: number, row: number, port: Place["port"]): Place => {
+    const y = middle + (row - 1) * step;
+    const above = y < hair + portrait.height * 0.16;
+    return { x, y, depth: 0, port, route: above ? { rise: him + portrait.width * (port === "left" ? 0.17 : -0.17), from: hair + portrait.height * 0.27 } : {} };
+  };
+  const [near, far] = [47 + pane.width / 2, 95 - pane.width / 2];
+  return {
+    tall: true,
+    lying: true,
+    u,
+    left: (width - 100 * u) / 2,
+    top: 0,
+    height: board,
+    header,
+    card,
+    portrait,
+    poses: [
+      { x: him, y: foot, size: 1, face: "smile" },
+      over("code"),
+      over("screens"),
+      over("play"),
+      over("bars"),
+      { x: 5 + half, y: card.y + card.height - 0.1, size: beside, face: "light" },
+      over("steps"),
+      { x: 95 - half, y: card.y + card.height - 0.1, size: beside, face: "mono" },
+    ],
+    // The cards come from the side: none waits behind him.
+    behind: { x: 0, y: 0, size: 0.1 },
+    fan: () => ({ x: 0, y: 0, size: 0.3 }),
+    dock: () => ({ x: 0, y: 0, size: 1 }),
+    edges: 0,
+    window: pane,
+    places: [side(near, 0, "right"), side(far, 0, "left"), side(near, 1, "right"), side(far, 1, "left"), side(near, 2, "right"), side(far, 2, "left")],
+    home: { x: him, y: foot - portrait.height * 0.6 },
+    triangle: { top: header + 1, height: room, across: (room / 32) * 1.2 },
+    shade: () => 0.9,
+    rows: 48,
+    sign,
+    pitch: Math.max(PITCH, width / u / 2 + 48),
   };
 }
