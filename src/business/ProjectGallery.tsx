@@ -35,7 +35,7 @@ export function ProjectGallery({ projects, root }: { projects: Project[]; root: 
       </div>
       <figure aria-live="polite">
         <Screen project={open} root={root} />
-        <figcaption>
+        <figcaption data-long={open.text.length > 160 || undefined}>
           <h3>{open.title}</h3>
           <p>{open.text}</p>
           {open.link && (

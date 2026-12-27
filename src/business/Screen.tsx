@@ -2,8 +2,8 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import type { Project } from "./projects";
 import { settledAt } from "./stops";
 
-/** Same shape as TALL in stage.ts, with or without motion. */
-const PHONE = "(max-width: 1023px) and (max-aspect-ratio: 9/10)";
+/** A phone either way, with or without motion. */
+const PHONE = "(max-width: 1023px) and (max-aspect-ratio: 9/10), (min-width: 560px) and (max-height: 559px)";
 
 /** A project's picture. Its video starts from that same picture, once the card is standing in front. */
 export function Screen({ project, root }: { project: Project; root: RefObject<HTMLElement> }) {

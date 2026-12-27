@@ -21,7 +21,7 @@ export const projects: Project[] = [
     id: "crm",
     title: "CRM de estoque e pedidos",
     short: "CRM",
-    text: "15 funcionários de uma empresa de varejo usam todo dia. Refiz os pedidos no celular, e hoje eles levam cerca de metade do tempo.",
+    text: "Sistema que mais de 15 funcionários de uma empresa de varejo usam todo dia para abastecer mais de 30 lojas por semana. Otimizei a tela de pedidos para o celular, e o tempo de preenchimento de cada pedido caiu pela metade.",
     group: "sistema",
     poster: "/business/projetos/crm.webp",
     video: "/business/projetos/crm.mp4",
@@ -30,7 +30,7 @@ export const projects: Project[] = [
   {
     id: "exacta",
     title: "Exacta",
-    text: "Precisa que os produtos somem um valor exato? O Exacta acha quais e quantos. O que levava de 1h a 1h30 agora leva 30 minutos.",
+    text: "Aplicativo para fechar valores exatos. O usuário informa o total, e o Exacta mostra quais produtos do estoque usar e a quantidade de cada um.",
     group: "sistema",
     poster: "/business/projetos/exacta.webp",
     video: "/business/projetos/exacta.mp4",
@@ -39,7 +39,7 @@ export const projects: Project[] = [
   {
     id: "cortex",
     title: "Cortex",
-    text: "Meu aplicativo de notas para computador. Ele acha até o texto que está dentro de uma foto ou de um print.",
+    text: "Busca com IA para computador. O usuário pergunta, e o Cortex responde mostrando a fonte dos dados, mesmo que seja uma foto ou um print.",
     group: "sistema",
     poster: "/business/projetos/cortex.webp",
     video: "/business/projetos/cortex.mp4",
