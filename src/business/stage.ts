@@ -5,6 +5,7 @@ import { startDeck } from "./deck";
 import { type Cell, clamp, lerp, newCanvas, paintPortrait, readPicture } from "./digits";
 import { dress, PHONE, phoneScene, WIDE } from "./dress";
 import { Field, type Layout } from "./field";
+import { whereabouts } from "./here";
 import { type Face, type Scene, wideScene } from "./scene";
 import { SignBoard } from "./sign-board";
 import { isSign, marksOf } from "./signs";
@@ -117,6 +118,10 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene, at?: string): Stag
   let last = 0;
 
   const marks = [...find(root, "pager").children];
+  const stops = ["inicio", ...cards.map((card) => card.id)];
+  const here = whereabouts(root);
+  /** Only after the address was read: until then it says where to go, not where he is. */
+  let arrived = false;
   const field = new Field(
     back,
     front,
@@ -219,8 +224,11 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene, at?: string): Stag
     onSign: (...what) => board.show(...what),
     onPlace: (now, out, docking, share, his) => {
       root.dispatchEvent(new CustomEvent("walk", { detail: share }));
-      const here = Math.round(share * (marks.length - 1));
-      marks.forEach((mark, i) => (i === here ? mark.setAttribute("aria-current", "true") : mark.removeAttribute("aria-current")));
+      const at = share * cards.length;
+      const near = Math.round(at);
+      marks.forEach((mark, i) => (i === near ? mark.setAttribute("aria-current", "true") : mark.removeAttribute("aria-current")));
+      here.pass(stops[near]);
+      if (arrived && Math.abs(at - near) < 1e-6) here.stand(stops[near]);
       const wasNear = place < 0.9;
       place = now;
       leave = out;
@@ -313,6 +321,8 @@ function startStaged(root: HTMLElement, sceneOf: () => Scene, at?: string): Stag
     deck.goTo(stop, instant);
     return true;
   }, at);
+  arrived = true;
+  here.stand(stops[deck.rest]);
   root.addEventListener("restamp", redo);
   root.addEventListener("area", select);
   root.addEventListener("recount", recount);
@@ -416,6 +426,20 @@ function startCompact(root: HTMLElement, at?: string): Stage {
     return true;
   }, at);
 
+  // Whoever crosses the middle of the window is the one being read.
+  const here = whereabouts(root);
+  const reading = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        const id = target === hero ? "inicio" : target.id;
+        here.pass(id);
+        here.stand(id);
+      }),
+    { rootMargin: "-50% 0px" },
+  );
+  for (const part of [hero, ...root.querySelectorAll("[data-card]")]) reading.observe(part);
+
   let width = window.innerWidth;
   const resize = () => {
     // The address bar of a phone changes the height on every scroll: not worth a redraw.
@@ -431,6 +455,7 @@ function startCompact(root: HTMLElement, at?: string): Stage {
     addresses();
     inView.disconnect();
     arrivals.disconnect();
+    reading.disconnect();
     field.destroy();
     root.removeEventListener("restamp", layout);
     window.removeEventListener("resize", resize);
