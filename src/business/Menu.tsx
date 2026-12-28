@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { whatsapp } from "./content";
+import { keepInput } from "./sheet-input";
 import { SignBoard } from "./sign-board";
 import { columns, ROWS, type Sign } from "./signs";
 
@@ -48,17 +49,14 @@ export function Menu({ root }: { root: RefObject<HTMLElement> }) {
     const page = root.current!;
     const walk = (event: Event) => setHere(Math.round((event as CustomEvent<number>).detail * SECTIONS.length) - 1);
     page.addEventListener("walk", walk);
-    // The page behind turns its cards with these: here they belong to the menu.
     const sheet = dialog.current!;
-    const own = ["touchstart", "touchmove", "touchend", "wheel", "keydown"];
-    const keep = (event: Event) => event.stopPropagation();
-    own.forEach((type) => sheet.addEventListener(type, keep, { passive: true }));
+    const give = keepInput(sheet);
     // Wide enough for the menu of a computer, this one has no button to close it with.
     const watch = new MutationObserver(() => page.dataset.mode === "wide" && sheet.open && sheet.close());
     watch.observe(page, { attributeFilter: ["data-mode"] });
     return () => {
       page.removeEventListener("walk", walk);
-      own.forEach((type) => sheet.removeEventListener(type, keep));
+      give();
       watch.disconnect();
     };
   }, [root]);

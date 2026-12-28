@@ -186,6 +186,10 @@ button {
   color: #c3cbdd;
   text-decoration: none;
   transition: color 160ms ease;
+
+  &[aria-current] {
+    color: var(--amber);
+  }
 }
 
 .bar .small {
@@ -769,6 +773,13 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+.card .sample {
+  font-size: 13px;
+  line-height: 1.35;
+  text-wrap: balance;
+  color: #a9b6d3;
+}
+
 .room {
   display: none;
 }
@@ -809,7 +820,7 @@ button {
 
   &[data-on],
   [data-moving] > & {
-    visibility: visible;
+    visibility: inherit;
   }
 
   [data-moving] > &:not([data-on]) {
@@ -1324,6 +1335,299 @@ button {
   }
 }
 
+/* The certificates share the line of the title and take no height from it: what is below stays where it was. */
+.topline {
+  display: flex;
+  align-items: center;
+
+  & h2 {
+    flex: none;
+  }
+}
+
+.certs {
+  --shot: 66px;
+  flex: 1;
+  min-width: 0;
+
+  & ul {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  & li {
+    flex: none;
+    padding-right: calc(var(--shot) * 0.5);
+  }
+
+  & button {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--shot) * 0.2);
+    padding: 0;
+    border-radius: 6px;
+    text-align: left;
+    line-height: 1.22;
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 140ms var(--ease);
+
+    &:active {
+      scale: 0.97;
+    }
+  }
+
+  & img {
+    flex: none;
+    width: auto;
+    height: var(--shot);
+    aspect-ratio: 310 / 220;
+    border-radius: 6px;
+    box-shadow: 0 0 0 1px rgb(170 190 230 / 0.35), 0 3px 10px rgb(4 8 18 / 0.35);
+  }
+
+  & :is(b, small) {
+    display: block;
+  }
+
+  & b {
+    font-weight: 600;
+    color: #eef2fc;
+  }
+
+  & small {
+    font-size: 1em;
+    color: var(--soft);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .certs button:hover b {
+    color: #fbbf55;
+  }
+
+  .certificate :is(.check, .shut):hover {
+    background: #1f2b4a;
+  }
+}
+
+.certificate {
+  /* Both buttons and the space they need: the same height, whatever the screen. */
+  --key: 46px;
+  font-size: 15px;
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: var(--white);
+
+  &::backdrop {
+    background: rgb(8 12 24 / 0.95);
+  }
+
+  & figure {
+    display: grid;
+    gap: 14px;
+    width: min(92vw, 960px, (100dvh - 130px) * 1.41);
+    margin: 0;
+  }
+
+  & figure[data-upright] {
+    width: min(92vw, 640px, (100dvh - 130px) * 0.707);
+  }
+
+  & figure > img {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    box-shadow: 0 24px 60px rgb(4 8 18 / 0.6);
+  }
+
+  & figcaption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    line-height: 1.3;
+  }
+
+  & figcaption p {
+    min-width: 0;
+    color: var(--soft);
+  }
+
+  & figcaption b {
+    display: block;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  & :is(.check, .shut) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--key);
+    border: 1px solid;
+    border-radius: 10px;
+    background: #141d33;
+    font-weight: 600;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 160ms ease, scale 140ms var(--ease);
+
+    &:active {
+      scale: 0.97;
+    }
+  }
+
+  & .check {
+    padding: 0 1.25em;
+    border-color: var(--amber);
+    color: #fcd48a;
+    text-decoration: none;
+  }
+
+  /* Quieter than the way to check it. */
+  & .shut {
+    width: var(--key);
+    padding: 0;
+    border-color: rgb(190 205 235 / 0.45);
+    color: var(--white);
+
+    & svg {
+      width: 1.35em;
+      fill: none;
+      stroke: currentcolor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+  }
+
+  /* On a phone the button takes the whole line, under the name. */
+  @media (max-width: 599px) {
+    & figcaption {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    & .check {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+  }
+}
+
+/* On a phone on its side the words go beside it, and all the height is for the certificate. */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .certificate {
+    & figure,
+    & figure[data-upright] {
+      grid-template-columns: auto 226px;
+      align-items: end;
+      width: auto;
+    }
+
+    & figure > img {
+      width: auto;
+      max-width: calc(100vw - 366px);
+      height: calc(100dvh - 32px);
+      object-fit: contain;
+    }
+
+    & figcaption {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    & figcaption p {
+      grid-column: 1 / -1;
+    }
+
+    & .check {
+      grid-row: auto;
+      padding: 0 0.6em;
+      font-size: 14px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .certificate[open] {
+    animation: settle-in 240ms cubic-bezier(0.23, 1, 0.32, 1);
+
+    &::backdrop {
+      animation: appear 200ms ease;
+    }
+  }
+
+  .certificate[data-leaving] {
+    opacity: 0;
+    scale: 0.98;
+    transition: opacity 160ms ease-out, scale 160ms ease-out;
+
+    &::backdrop {
+      opacity: 0;
+      transition: opacity 160ms ease-out;
+    }
+  }
+}
+
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+/* Still, for who asked for less motion: the finger moves the row. */
+.biz:not([data-staged]) {
+  & .topline {
+    flex-wrap: wrap;
+    gap: 0 28px;
+  }
+
+  & .certs {
+    flex: 1 1 300px;
+    margin-bottom: 18px;
+    padding: 3px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    font-size: 15px;
+  }
+
+  & .certs [data-again] {
+    display: none;
+  }
+}
+
+.biz[data-staged] {
+  & .certs {
+    height: calc(var(--shot) + 8px);
+    margin-block: calc(var(--shot) / -2 - 4px);
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 60px, #000 calc(100% - 80px), transparent);
+  }
+
+  & .certs ul {
+    animation: go-by 82s linear infinite paused;
+  }
+
+  & .certs[data-moving] ul {
+    animation-play-state: running;
+  }
+}
+
+@keyframes go-by {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 /* The plain page: phones on their side, small windows and anyone who asked for less motion. */
 .biz:not([data-staged]) {
   font-size: 16px;
@@ -1785,6 +2089,31 @@ button {
   }
 }
 
+.profiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6em;
+}
+
+/* An amber outline is a button on this page: what only informs has none. */
+.visit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.95em;
+}
+
+.tag {
+  padding: 0.42em 0.75em;
+  border-radius: 7px;
+  background: rgb(170 190 230 / 0.13);
+  font-size: 0.86em;
+  font-weight: 600;
+  line-height: 1;
+  color: #cdd5e6;
+  white-space: nowrap;
+}
+
 /* Only on a phone, where the buttons have no room for the whole name. */
 .projects :is(h3, .brief) {
   display: none;
@@ -2227,6 +2556,33 @@ button {
     margin-bottom: calc(2.8 * var(--u));
   }
 
+  & .topline {
+    gap: calc(2.7 * var(--u));
+    margin-bottom: calc(2.8 * var(--u));
+
+    & h2 {
+      margin: 0;
+    }
+  }
+
+  & .certs {
+    --shot: calc(5.8 * var(--u));
+    font-size: calc(1.38 * var(--u));
+  }
+
+  & .certificate {
+    --key: max(44px, 4 * var(--u));
+    font-size: max(15px, 1.35 * var(--u));
+
+    & figure {
+      width: min(92vw, 84 * var(--u), (100dvh - 11 * var(--u) - 60px) * 1.41);
+    }
+
+    & figure[data-upright] {
+      width: min(92vw, (100dvh - 11 * var(--u) - 60px) * 0.707);
+    }
+  }
+
   /* A title that needs its meaning said carries it at its side. */
   & .head {
     display: flex;
@@ -2359,7 +2715,7 @@ button {
 
   & .projects {
     display: grid;
-    grid-template: "list screen" auto "text screen" 1fr / calc(25 * var(--u)) minmax(0, 1fr);
+    grid-template: "list screen" auto "text screen" 1fr ". sample" auto / calc(25 * var(--u)) minmax(0, 1fr);
     gap: calc(2.4 * var(--u)) calc(4 * var(--u));
 
     & figure {
@@ -2377,9 +2733,12 @@ button {
       padding-left: calc(1.2 * var(--u));
     }
 
+    & .visit {
+      margin-top: calc(1 * var(--u));
+    }
+
     & .link {
       display: inline-block;
-      margin-top: calc(1 * var(--u));
     }
   }
 
@@ -2444,8 +2803,21 @@ button {
 
   & .system {
     display: grid;
-    grid-template: "parts parts" auto "scene story" auto / calc(49 * var(--u)) minmax(0, 1fr);
+    grid-template: "parts parts" auto "scene story" auto "sample story" auto / calc(46.4 * var(--u)) minmax(0, 1fr);
     gap: calc(1.5 * var(--u)) calc(2.6 * var(--u));
+  }
+
+  & .projects .sample {
+    margin-top: calc(-1.5 * var(--u));
+  }
+
+  & .card .sample {
+    grid-area: sample;
+    font-size: calc(1.2 * var(--u));
+  }
+
+  & .system .sample {
+    margin-top: calc(-0.7 * var(--u));
   }
 
   & .scene {
@@ -2761,6 +3133,28 @@ button {
     }
   }
 
+  & .topline {
+    gap: 14px;
+    margin-bottom: 14px;
+
+    & h2 {
+      margin: 0;
+    }
+
+    @media (max-height: 580px) {
+      margin-bottom: 10px;
+    }
+  }
+
+  & .certs {
+    --shot: clamp(46px, 11.7 * var(--u), 62px);
+    font-size: clamp(12.5px, 2.2 * var(--u), 16px);
+
+    @media (max-height: 640px) {
+      --shot: 38px;
+    }
+  }
+
   & .note {
     font-size: max(13.5px, 2.3 * var(--u));
     line-height: 1.3;
@@ -2916,6 +3310,15 @@ button {
     }
   }
 
+  & .card .sample {
+    font-size: clamp(12px, 3.05 * var(--u), 15px);
+  }
+
+  & .projects .sample {
+    flex: none;
+    margin-top: 8px;
+  }
+
   & .projects figcaption {
     flex: 1 0 auto;
     display: flex;
@@ -2930,6 +3333,11 @@ button {
     font-size: calc(var(--text) + 3px);
     font-weight: 700;
     line-height: 1.25;
+  }
+
+  /* The line under the film takes the room of the name, which the button below already says: the picture still reaches both edges. */
+  & .projects .sample + figcaption h3 {
+    display: none;
   }
 
   & .projects .list {
@@ -3013,8 +3421,8 @@ button {
     }
 
     /* Still 44 px to touch, but it does not take that room from the picture. */
-    & .projects .link {
-      margin-block: -9px -13px;
+    & .projects .visit {
+      margin-block: -4px -13px;
     }
   }
 
@@ -3072,6 +3480,11 @@ button {
 
   & .board {
     transform: scale(var(--near-z)) translate(calc(-1 * var(--near-x) * var(--unit)), calc(-1 * var(--near-y) * var(--unit)));
+  }
+
+  /* Close to the screens it is about. */
+  & .system .sample {
+    margin-block: -5px -3px;
   }
 
   & .layers {
@@ -3259,7 +3672,7 @@ button {
 
   & .reading[data-below] .more {
     opacity: 1;
-    visibility: visible;
+    visibility: inherit;
   }
 
   & .card[data-open] .reading[data-fresh] .more {
@@ -3585,7 +3998,7 @@ button {
   & :is(#sites, #projetos, #por-dentro) .body {
     display: grid;
     grid-template-columns: var(--picture) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
     column-gap: var(--pad);
     padding: 0 var(--pad) 0 0;
     overflow: hidden;
@@ -3640,12 +4053,22 @@ button {
     line-height: 1.38;
   }
 
-  & .projects .link {
+  & .projects .visit {
     margin-block: 0;
   }
 
-  & .projects .list {
+  & .card .sample {
+    font-size: 12px;
+  }
+
+  & .projects .sample {
     grid-area: 3 / 2;
+    align-self: end;
+    margin: 0 0 7px;
+  }
+
+  & .projects .list {
+    grid-area: 4 / 2;
     margin-bottom: 12px;
 
     & button {
@@ -3666,7 +4089,12 @@ button {
   }
 
   & #por-dentro .body {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  & .system .sample {
+    grid-area: 4 / 2;
+    margin: -4px 0 11px;
   }
 
   & .story {
@@ -3696,6 +4124,15 @@ button {
     gap: 9px;
     font-size: clamp(13.5px, 1.8 * var(--u), 18px);
     line-height: 1.4;
+  }
+
+  & .topline {
+    margin-bottom: 9px;
+  }
+
+  & .certs {
+    --shot: 36px;
+    font-size: 12.5px;
   }
 
   & #trajetoria .body {
@@ -3752,6 +4189,63 @@ button {
       align-self: center;
       min-width: 0;
       font-size: 13.5px;
+    }
+  }
+}
+
+/* A phone has room for one beside the title. It stays long enough to be read, and the next comes from where it left to. */
+@media (max-width: 599px) {
+  .biz[data-mode="tall"]:not([data-lying]) .certs {
+    mask-image: linear-gradient(90deg, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+
+    & ul {
+      position: relative;
+      width: 100%;
+      animation: none;
+    }
+
+    & li {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 0 0 3px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateX(30px);
+    }
+
+    & [data-again] {
+      display: none;
+    }
+
+    /* Not "visible": before the script places the cards they are all hidden, and this one would show alone. */
+    & [data-now] {
+      opacity: 1;
+      visibility: inherit;
+      transform: none;
+      transition: opacity 420ms ease, transform 520ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    & [data-gone] {
+      transform: translateX(-30px);
+      transition: opacity 200ms ease, transform 260ms cubic-bezier(0.23, 1, 0.32, 1), visibility 0s 200ms;
+    }
+
+    & button {
+      gap: 9px;
+    }
+
+    & button span {
+      min-width: 0;
+      text-wrap: balance;
+    }
+
+    /* No room for a word beside it. */
+    @media (max-width: 359px) {
+      & button span {
+        display: none;
+      }
     }
   }
 }

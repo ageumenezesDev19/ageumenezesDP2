@@ -1,7 +1,7 @@
 import { type CSSProperties, type MouseEvent, useEffect, useRef, useState } from "react";
 import { Board } from "./Board";
 import { REST, view } from "./camera";
-import { layers } from "./content";
+import { layers, sample } from "./content";
 import { PhoneBoard } from "./phone/PhoneBoard";
 import { useWatched } from "./watched";
 
@@ -52,6 +52,7 @@ export function System() {
       <div className="scene" data-upright={upright || undefined} aria-hidden="true" onClick={tap} ref={picture}>
         {upright ? <PhoneBoard part={part} step={step} live={live} travel={travel} /> : <Board part={part} step={step} live={live} style={camera(part, step)} />}
       </div>
+      <p className="sample">{sample}</p>
       <div className="layers">
         {layers.map(({ title }, i) => (
           <button key={title} type="button" aria-pressed={i === part} onClick={() => go(0, i)}>

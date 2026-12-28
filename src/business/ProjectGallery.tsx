@@ -35,13 +35,17 @@ export function ProjectGallery({ projects, root }: { projects: Project[]; root: 
       </div>
       <figure aria-live="polite">
         <Screen project={open} root={root} />
+        {open.sample && <p className="sample">{open.sample}</p>}
         <figcaption data-long={open.text.length > 160 || undefined}>
           <h3>{open.title}</h3>
           <p>{open.text}</p>
           {open.link && (
-            <a className="link" href={open.link} target="_blank" rel="noreferrer">
-              Abrir {open.title}
-            </a>
+            <div className="visit">
+              <a className="link" href={open.link} target="_blank" rel="noreferrer">
+                Abrir {open.title}
+              </a>
+              {open.demo && <span className="tag">Demonstração</span>}
+            </div>
           )}
         </figcaption>
       </figure>

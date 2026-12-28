@@ -7,6 +7,7 @@ const greeting = "Oi, Ageu! Vi a sua página e queria conversar.";
 export const whatsapp = `https://wa.me/5588981524177?text=${encodeURIComponent(greeting)}`;
 export const email = "ageu@ageumenezes.dev";
 export const linkedin = "https://www.linkedin.com/in/ageu-m-costa-307852197/";
+export const github = "https://github.com/ageumenezesDev19";
 
 /** The sentence of the fractal: over the window with its code, and over the mark. */
 export const triangle =
@@ -129,6 +130,9 @@ export const areas: Area[] = [
 /** Beside the title: what the three letters stand for. A phone only has room for the meaning. */
 export const crm = { name: "Customer Relationship Management", meaning: "Gestão do relacionamento com o cliente" };
 
+/** Under the screens, so nobody takes them for the ones of a client. */
+export const sample = "Telas de exemplo. O sistema de cada cliente fica em sigilo.";
+
 /** The confidential system as a workflow, never whose it is. `calls` name the button that leads to each next step. */
 export const layers = [
   {
@@ -190,7 +194,7 @@ export const layers = [
 
 export const about = [
   "Sou programador freelancer. Vim do audiovisual e depois migrei para a programação, juntando o código com o lado visual de que eu já gostava.",
-  "Hoje me dedico a aprimorar, de forma contínua, os meus conhecimentos e as entregas para os meus clientes. É o caso do sistema de uma empresa de varejo, que desenvolvo e mantenho do planejamento à implementação, para que a equipe possa acompanhar e entregar os produtos toda semana para várias redes e mais de 30 lojas.",
+  "Hoje me dedico a aprimorar, de forma contínua, os meus conhecimentos e as entregas para os meus clientes. É o caso do sistema de uma empresa de varejo, em que conduzo o desenvolvimento junto com um dev back-end, do planejamento à implementação, para que a equipe possa acompanhar e entregar os produtos toda semana para várias redes e mais de 30 lojas.",
   "Também tive a oportunidade de atuar dentro de algumas lojas e conhecer a rotina delas de perto. Lá, tarefas manuais que levavam uma hora e meia passaram a levar meia hora com um programa que eu fiz.",
   "Gosto desse trabalho mão na massa, de ver o problema de perto e resolver. E em qualquer projeto, você fala direto comigo, da primeira conversa à entrega.",
 ];

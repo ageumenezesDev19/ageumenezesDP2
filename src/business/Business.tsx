@@ -1,6 +1,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { AreaArt } from "./Art";
-import { about, areas, closing, crm, email, facts, invite, linkedin, name, path, pitch, role, triangle, whatsapp } from "./content";
+import { about, areas, closing, crm, email, facts, github, invite, linkedin, name, path, pitch, role, triangle, whatsapp } from "./content";
+import { CertificateRow } from "./CertificateRow";
 import { Logo } from "./Logo";
 import { Menu } from "./Menu";
 import { ProjectGallery } from "./ProjectGallery";
@@ -162,9 +163,9 @@ function FloatingWindows({ area, onArea, service, setOnCode, onPick }: WindowsPr
   );
 }
 
-type CardProps = { id: string; title: string; note?: React.ReactNode; className?: string; children: React.ReactNode };
+type CardProps = { id: string; title: string; note?: React.ReactNode; /** Shares the line of the title. */ beside?: React.ReactNode; className?: string; children: React.ReactNode };
 
-function Card({ id, title, note, className = "", children }: CardProps) {
+function Card({ id, title, note, beside, className = "", children }: CardProps) {
   const heading = <h2 id={`${id}-titulo`}>{title}</h2>;
   return (
     <section className={`card ${className}`} id={id} data-card="" aria-labelledby={`${id}-titulo`}>
@@ -173,6 +174,11 @@ function Card({ id, title, note, className = "", children }: CardProps) {
           <div className="head">
             {heading}
             <p className="note">{note}</p>
+          </div>
+        ) : beside ? (
+          <div className="topline">
+            {heading}
+            {beside}
           </div>
         ) : (
           heading
@@ -347,13 +353,18 @@ export function Business() {
                   </div>
                 ))}
               </dl>
-              <a className="link" href={linkedin} target="_blank" rel="noreferrer">
-                Ver meu LinkedIn
-              </a>
+              <p className="profiles">
+                <a className="link" href={linkedin} target="_blank" rel="noreferrer">
+                  Ver meu LinkedIn
+                </a>
+                <a className="link" href={github} target="_blank" rel="noreferrer">
+                  Ver meu GitHub
+                </a>
+              </p>
             </Reading>
           </Card>
 
-          <Card id="trajetoria" title="Trajetória">
+          <Card id="trajetoria" title="Trajetória" beside={<CertificateRow />}>
             <Path />
           </Card>
 

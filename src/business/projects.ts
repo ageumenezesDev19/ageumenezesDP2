@@ -13,6 +13,10 @@ export type Project = {
   /** The same film staged for a phone, 6:5. */
   tall?: { poster: string; video: string };
   link?: string;
+  /** Under a film that is not of the real thing. */
+  sample?: string;
+  /** Made to be tried out, not for a client: the page says so beside the link. */
+  demo?: boolean;
 };
 
 /** The page draws whatever is here: adding, removing or reordering needs no other change. */
@@ -26,6 +30,7 @@ export const projects: Project[] = [
     poster: "/business/projetos/crm.webp",
     video: "/business/projetos/crm.mp4",
     tall: { poster: "/business/projetos/crm-cel.webp", video: "/business/projetos/crm-cel.mp4" },
+    sample: "Vídeo de demonstração. O sistema real fica em sigilo.",
   },
   {
     id: "exacta",
@@ -54,6 +59,7 @@ export const projects: Project[] = [
     video: "/business/projetos/casa-avenca.mp4",
     tall: { poster: "/business/projetos/casa-avenca-cel.webp", video: "/business/projetos/casa-avenca-cel.mp4" },
     link: "https://casa-avenca.vercel.app",
+    demo: true,
   },
   {
     id: "sete-pratos",
@@ -64,6 +70,7 @@ export const projects: Project[] = [
     video: "/business/projetos/sete-pratos.mp4",
     tall: { poster: "/business/projetos/sete-pratos-cel.webp", video: "/business/projetos/sete-pratos-cel.mp4" },
     link: "https://restaurante-sete-pratos.vercel.app",
+    demo: true,
   },
   {
     id: "concha-cheia",
@@ -74,5 +81,6 @@ export const projects: Project[] = [
     video: "/business/projetos/concha-cheia.mp4",
     tall: { poster: "/business/projetos/concha-cheia-cel.webp", video: "/business/projetos/concha-cheia-cel.mp4" },
     link: "https://restaurante-concha-cheia.vercel.app",
+    demo: true,
   },
 ];
