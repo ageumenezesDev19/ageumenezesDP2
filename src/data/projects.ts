@@ -6,7 +6,7 @@ import { Project } from "./types";
  */
 export const projects: Project[] = [
   {
-    id: "komerben",
+    id: "retail-crm",
     title: "Inventory & Production Management System",
     flagship: true,
     confidential: true,
@@ -25,8 +25,8 @@ export const projects: Project[] = [
         pt: "O fluxo que a equipe mais usa, visitas e pedidos, eu refiz para o celular. Hoje o preenchimento leva cerca de metade do tempo de antes",
       },
       {
-        en: "I built the whole front end against an API I don't own — including the sign-in and the rules for who gets to reach which screen",
-        pt: "Construí todo o front-end sobre uma API que não é minha — incluindo o login e as regras de quem pode chegar a qual tela",
+        en: "I built the whole front end and defined the API contracts the back end implements, including the sign-in and the rules for who gets to reach which screen",
+        pt: "Construí todo o front-end e defini os contratos da API que o back-end implementa, incluindo o login e as regras de quem pode chegar a qual tela",
       },
       {
         en: "The team exports its day's work as spreadsheets, PDFs and documents straight from the interface. It is the part they touch most, so it is the part that could not break",

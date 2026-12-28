@@ -7,8 +7,8 @@ export const profile: Profile = {
     pt: "Ceará, Brasil (UTC-3)",
   },
   headline: {
-    en: "AI & Front-End Engineer",
-    pt: "AI & Front-End Engineer",
+    en: "AI & Software Engineer",
+    pt: "AI & Software Engineer",
   },
   tagline: {
     en: "3+ years on the front end, integrating AI into web systems, like search that answers from documents and structured data extraction from free text.",
